@@ -20,7 +20,10 @@
   color: var(--ink-soft);
 }
 
-.chart { width: 100%; height: auto; }
+/* max-width caps how far the SVG scales up in a wide row — width:100% alone would
+   stretch bars/text uniformly to fill any container, which reads huge in a full-width
+   panel (the viewBox's font-size is in SVG units, so it scales with everything else). */
+.chart { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto; }
 .chart-label { font-family: var(--font-mono); font-size: 12px; fill: var(--ink); }
 .chart-value {
   font-family: var(--font-mono);
