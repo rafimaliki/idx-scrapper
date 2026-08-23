@@ -91,6 +91,12 @@ idx-scrapper/
   file. `style.css` holds shared tokens/components; page-specific rules go in that
   page's own `<page>.css`, not into `style.css` — that split is what keeps it under the
   ceiling.
+- **Font sizes come from the `--fs-*` scale in `style.css`** (`micro`/`body`/`heading`/
+  `stat`/`hero`) — never a one-off `rem` value. Dashboard is fully migrated; the other
+  pages (Explorer/Reports/How It Works) still have pre-scale one-offs — migrate a page
+  when you're already touching its CSS, don't do it as a drive-by on an unrelated change.
+  SVG chart text is the one exception: it's fixed in `px` inside the chart's own viewBox
+  coordinate system (rem doesn't apply there), chosen to equal `--fs-micro`'s 12px.
 - One responsibility per file. **300 lines soft / 500 hard** — past it, split along a
   seam (a group of functions that share state or a subject), not at a line count.
 - SOLID, read honestly: one reason to change per file; add a new endpoint by adding a

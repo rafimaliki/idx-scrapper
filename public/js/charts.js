@@ -36,11 +36,11 @@ export function barChart(items, unit = "") {
 // % change. A horizontal diverging layout put labels and bars on the same line, which
 // overflowed for anything longer than a couple characters; a vertical layout gives each
 // category its own column, with the label underneath instead of beside the bar. `label`
-// should be short (it sits in a narrow column); pass `fullLabel` for the hover tooltip
-// and aria text.
+// should fit its column (see the caller's width assumption below); pass `fullLabel` for
+// the hover tooltip and aria text.
 export function divergingBarChart(items, unit = "") {
-  const width = 440;
-  const height = 220;
+  const width = 1100;
+  const height = 260;
   const topPad = 22;
   const bottomPad = 40;
   const plotH = height - topPad - bottomPad;
@@ -48,12 +48,12 @@ export function divergingBarChart(items, unit = "") {
   const halfH = plotH / 2;
   const barHalfH = halfH - 16; // leaves room for the value label before it hits the baseline row
   const colW = width / items.length;
-  const barW = Math.min(colW * 0.6, 28);
+  const barW = Math.min(colW * 0.5, 40);
   const maxAbs = Math.max(...items.map((i) => Math.abs(i.value)), 0.01);
 
   const svg = el("svg", {
     viewBox: `0 0 ${width} ${height}`,
-    class: "chart",
+    class: "chart chart-wide",
     role: "img",
     "aria-label": items
       .map((i) => `${i.fullLabel ?? i.label}: ${i.value >= 0 ? "+" : ""}${i.value.toFixed(2)}${unit}`)
@@ -87,44 +87,75 @@ export function divergingBarChart(items, unit = "") {
 
 // Line chart with a filled area, for a time series (e.g. daily closes). Points are
 // spaced evenly by index, not by actual date gaps — fine for a roughly-regular trading
-// calendar, wrong if the series has large uneven gaps.
+// calendar, wrong if the series has large uneven gaps. Each point gets a small marker
+// with a native <title> tooltip (full label + exact value on hover); min/mid/max
+// gridlines with value labels give a readable scale without needing to hover at all.
+// `label` is the short axis text (e.g. "08-21"); pass `fullLabel` for the tooltip.
 export function lineChart(items) {
-  const width = 700;
-  const height = 240;
-  const padTop = 20;
-  const padBottom = 28;
-  const padX = 4;
-  const plotW = width - padX * 2;
+  const width = 1000;
+  const height = 260;
+  const padTop = 16;
+  const padBottom = 26;
+  const padLeft = 56;
+  const padRight = 12;
+  const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
   const values = items.map((i) => i.value);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const range = max - min || 1;
+  const mid = (min + max) / 2;
 
-  const points = items.map((item, i) => {
-    const x = padX + (items.length > 1 ? (i / (items.length - 1)) * plotW : plotW / 2);
-    const y = padTop + (1 - (item.value - min) / range) * plotH;
-    return [x, y];
-  });
+  const xAt = (i) => padLeft + (items.length > 1 ? (i / (items.length - 1)) * plotW : plotW / 2);
+  const yAt = (v) => padTop + (1 - (v - min) / range) * plotH;
+  const points = items.map((item, i) => [xAt(i), yAt(item.value)]);
 
   const positive = items[items.length - 1].value >= items[0].value;
   const svg = el("svg", {
     viewBox: `0 0 ${width} ${height}`,
     class: "chart chart-wide",
     role: "img",
-    "aria-label": `${items[0].label}: ${items[0].value.toFixed(2)} to ${items[items.length - 1].label}: ${items[items.length - 1].value.toFixed(2)}`,
+    "aria-label": `${items[0].fullLabel ?? items[0].label}: ${items[0].value.toFixed(2)} to ${items[items.length - 1].fullLabel ?? items[items.length - 1].label}: ${items[items.length - 1].value.toFixed(2)}`,
   });
 
-  const lineStr = points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const areaStr = `${padX},${padTop + plotH} ${lineStr} ${padX + plotW},${padTop + plotH}`;
+  for (const v of [min, mid, max]) {
+    const y = yAt(v);
+    svg.append(
+      el("line", { x1: padLeft, y1: y, x2: padLeft + plotW, y2: y, class: "chart-gridline" }),
+      el("text", { x: padLeft - 8, y: y + 4, class: "chart-value", "text-anchor": "end" }, v.toFixed(0))
+    );
+  }
 
+  const lineStr = points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const areaStr = `${padLeft},${padTop + plotH} ${lineStr} ${padLeft + plotW},${padTop + plotH}`;
   svg.append(
     el("polygon", { points: areaStr, class: `chart-area-${positive ? "pos" : "neg"}` }),
-    el("polyline", { points: lineStr, class: `chart-line-${positive ? "pos" : "neg"}` }),
-    el("text", { x: padX, y: height - 6, class: "chart-label" }, items[0].label),
-    el("text", { x: padX + plotW, y: height - 6, class: "chart-label", "text-anchor": "end" }, items[items.length - 1].label)
+    el("polyline", { points: lineStr, class: `chart-line-${positive ? "pos" : "neg"}` })
   );
+
+  const labelEvery = Math.max(1, Math.ceil(items.length / 6));
+  items.forEach((item, i) => {
+    const [x, y] = points[i];
+    const g = el("g", {});
+    const title = document.createElementNS(SVG_NS, "title");
+    title.textContent = `${item.fullLabel ?? item.label}: ${item.value.toFixed(2)}`;
+    g.appendChild(title);
+    g.appendChild(el("circle", { cx: x, cy: y, r: 3, class: `chart-dot-${positive ? "pos" : "neg"}` }));
+    svg.appendChild(g);
+
+    const isFirst = i === 0;
+    const isLast = i === items.length - 1;
+    if (isFirst || isLast || i % labelEvery === 0) {
+      svg.append(
+        el(
+          "text",
+          { x, y: height - 6, class: "chart-label", "text-anchor": isFirst ? "start" : isLast ? "end" : "middle" },
+          item.label
+        )
+      );
+    }
+  });
 
   return svg;
 }

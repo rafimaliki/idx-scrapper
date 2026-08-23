@@ -6,19 +6,20 @@ const REFRESH_MS = 60_000;
 
 // IDX-IC sector classification — the 11 sector indices inside GetIndexSummary's
 // response, picked out by code since plenty of non-sector indices also start "IDX".
-// Chart labels are short codes (each sits in a narrow column); full names show on hover.
+// The chart is now full-width, wide enough for a readable name directly on the bar;
+// fullLabel (shown on hover) spells out the ones still abbreviated.
 const SECTORS = [
-  ["IDXENERGY", "ENRG", "Energy"],
-  ["IDXBASIC", "BASC", "Basic Materials"],
-  ["IDXINDUST", "INDU", "Industrials"],
-  ["IDXNONCYC", "NCYC", "Consumer Non-Cyclicals"],
-  ["IDXCYCLIC", "CYCL", "Consumer Cyclicals"],
-  ["IDXHEALTH", "HLTH", "Healthcare"],
-  ["IDXFINANCE", "FINA", "Financials"],
-  ["IDXPROPERT", "PROP", "Properties & Real Estate"],
-  ["IDXTECHNO", "TECH", "Technology"],
-  ["IDXINFRA", "INFR", "Infrastructure"],
-  ["IDXTRANS", "TRNS", "Transportation & Logistics"],
+  ["IDXENERGY", "Energy", "Energy"],
+  ["IDXBASIC", "Basic Mat.", "Basic Materials"],
+  ["IDXINDUST", "Industrials", "Industrials"],
+  ["IDXNONCYC", "Non-Cyclic.", "Consumer Non-Cyclicals"],
+  ["IDXCYCLIC", "Cyclicals", "Consumer Cyclicals"],
+  ["IDXHEALTH", "Healthcare", "Healthcare"],
+  ["IDXFINANCE", "Financials", "Financials"],
+  ["IDXPROPERT", "Property", "Properties & Real Estate"],
+  ["IDXTECHNO", "Technology", "Technology"],
+  ["IDXINFRA", "Infra", "Infrastructure"],
+  ["IDXTRANS", "Transport", "Transportation & Logistics"],
 ];
 
 const BENCHMARKS = ["COMPOSITE", "LQ45", "IDX30", "IDX80", "KOMPAS100", "JII", "ISSI"];
@@ -135,7 +136,7 @@ async function loadHistory() {
       return;
     }
 
-    const items = series.map((p) => ({ label: p.date.slice(5), value: p.close }));
+    const items = series.map((p) => ({ label: p.date.slice(5), fullLabel: p.date, value: p.close }));
     slot.replaceChildren(lineChart(items));
 
     const change = series[series.length - 1].close - series[0].close;

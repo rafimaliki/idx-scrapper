@@ -20,25 +20,32 @@
     <span class="badge muted" id="last-updated">—</span>
   </div>
 
-  <section data-sec="overview" class="panel overview-hero" id="overview-panel">
-    <div class="panel-head"><h2>MARKET OVERVIEW — IHSG</h2></div>
-    <div class="hero-row">
-      <div class="hero-value">
-        <span class="hero-number" id="ihsg-close">—</span>
-        <span class="hero-change" id="ihsg-change">—</span>
-      </div>
-      <div class="hero-secondary">
-        <div class="stat-tile">
-          <div class="value" id="ihsg-value">—</div>
-          <div class="label">Value traded (Rp)</div>
+  <div class="dash-grid">
+    <section data-sec="overview" class="panel overview-hero" id="overview-panel">
+      <div class="panel-head"><h2>MARKET OVERVIEW — IHSG</h2></div>
+      <div class="hero-row">
+        <div class="hero-value">
+          <span class="hero-number" id="ihsg-close">—</span>
+          <span class="hero-change" id="ihsg-change">—</span>
         </div>
-        <div class="stat-tile">
-          <div class="value" id="ihsg-volume">—</div>
-          <div class="label">Volume (shares)</div>
+        <div class="hero-secondary">
+          <div class="stat-tile">
+            <div class="value" id="ihsg-value">—</div>
+            <div class="label">Value traded (Rp)</div>
+          </div>
+          <div class="stat-tile">
+            <div class="value" id="ihsg-volume">—</div>
+            <div class="label">Volume (shares)</div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section data-sec="benchmark" class="panel">
+      <div class="panel-head"><h2>BENCHMARK INDICES (PTS / %)</h2></div>
+      <div id="benchmark-table">loading…</div>
+    </section>
+  </div>
 
   <section data-sec="history" class="panel dash-row">
     <div class="panel-head">
@@ -51,11 +58,6 @@
   <section data-sec="sector" class="panel dash-row">
     <div class="panel-head"><h2>SECTOR PERFORMANCE (% CHANGE)</h2></div>
     <div class="chart-slot" id="chart-sector">loading…</div>
-  </section>
-
-  <section data-sec="benchmark" class="panel dash-row">
-    <div class="panel-head"><h2>BENCHMARK INDICES (PTS / %)</h2></div>
-    <div id="benchmark-table">loading…</div>
   </section>
 
   <div class="dash-grid dash-row">
