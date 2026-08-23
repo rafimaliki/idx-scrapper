@@ -18,6 +18,14 @@
 
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  /* Type scale — every widget font-size below references one of these. Don't add a
+     one-off rem value outside this list; snap to the nearest tier instead. */
+  --fs-micro:   0.75rem;  /* 12px floor — labels, badges, table headers, buttons, nav, SVG chart text */
+  --fs-body:    0.875rem; /* 14px — inputs, table cells, chart-slot status text */
+  --fs-heading: 0.9rem;   /* panel h2 */
+  --fs-stat:    1.5rem;   /* dashboard KPI numbers, hero secondary change */
+  --fs-hero:    2.5rem;   /* the one headline number per page */
 }
 
 [data-sec="endpoints"] { --sec: #1d4ed8; }
@@ -81,7 +89,7 @@ main {
 
 .panel-head h2 {
   font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-size: var(--fs-heading);
   letter-spacing: 0.12em;
   margin: 0;
   color: var(--sec, var(--ink));
@@ -92,7 +100,7 @@ main {
   align-items: center;
   gap: 0.3rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   border: var(--line) solid currentColor;
@@ -110,7 +118,7 @@ main {
   gap: 0.45rem;
   height: var(--control-h);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -142,7 +150,7 @@ main {
 
 .nav a {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -173,7 +181,7 @@ main {
 
 .field label {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -188,7 +196,7 @@ main {
   border-radius: 0;
   padding: 0 0.75rem;
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: var(--fs-body);
   color: var(--ink);
   appearance: none;
 }
@@ -205,7 +213,7 @@ main {
 
 .stat-tile .label {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -214,7 +222,7 @@ main {
 
 .stat-tile .value {
   font-family: var(--font-mono);
-  font-size: 2rem;
+  font-size: var(--fs-stat);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
