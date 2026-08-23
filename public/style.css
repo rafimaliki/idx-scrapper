@@ -1,0 +1,188 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap");
+
+:root {
+  color-scheme: light;
+
+  --paper:    #f4f1ea;
+  --paper-2:  #eeeae1;
+  --surface:  #fffdf8;
+  --ink:      #16161a;
+  --ink-soft: #5b5b63;
+  --line:     2px;
+  --control-h: 2.7rem;
+
+  --accent:   #d1502f;
+  --pos:      #2f6b46;
+  --neg:      #9c3320;
+  --warn:     #a1610b;
+
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+
+[data-sec="endpoints"] { --sec: #1d4ed8; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.page-head { margin-bottom: 2.5rem; }
+
+.page-head h1 {
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.35rem;
+}
+
+.page-head .sub {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.panel {
+  background: var(--surface);
+  border: var(--line) solid var(--ink);
+  border-top: 6px solid var(--sec, var(--ink));
+  padding: 1.5rem;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.panel-head h2 {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  margin: 0;
+  color: var(--sec, var(--ink));
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: var(--line) solid currentColor;
+  padding: 0.15rem 0.5rem;
+  white-space: nowrap;
+}
+
+.badge.muted { color: var(--ink-soft); border-style: dashed; }
+.badge.ok { color: var(--pos); }
+.badge.err { color: var(--neg); }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field.grow { flex: 1 1 16rem; }
+
+.field label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.field select,
+.field input {
+  height: var(--control-h);
+  background: var(--paper-2);
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
+  padding: 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink);
+  appearance: none;
+}
+
+.field select { min-width: 16rem; }
+
+.field select:focus,
+.field input:focus {
+  outline: none;
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: var(--control-h);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--surface);
+  color: var(--ink);
+  border: var(--line) solid var(--ink);
+  padding: 0 1.25rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 130ms, box-shadow 130ms;
+  cursor: pointer;
+}
+
+.btn:hover  { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 var(--ink); }
+
+.btn.primary {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+.btn.primary:hover { box-shadow: 2px 2px 0 var(--accent); }
+
+.status-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+#result {
+  margin: 0;
+  background: var(--paper-2);
+  border: var(--line) solid var(--ink);
+  padding: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 32rem;
+  overflow: auto;
+}
