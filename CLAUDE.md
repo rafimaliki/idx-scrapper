@@ -44,10 +44,10 @@ npm test
 idx-scrapper/
 ├── public/                served as-is, no build step. HTML = routes, at the root;
 │   │                      css/ and js/ hold assets those routes load.
-│   ├── index.html           Explorer — manual endpoint picker
-│   ├── dashboard.html        Dashboard — auto-refreshing overview
-│   ├── reports.html           Reports — financial/annual report browser
-│   ├── how-it-works.html      the scraping mechanism, written up for a human
+│   ├── index.html           Dashboard — the landing page, auto-refreshing market overview
+│   ├── reports.html          Reports — financial/annual report browser
+│   ├── explorer.html          API Explorer — manual endpoint playground, secondary
+│   ├── how-it-works.html       the scraping mechanism, written up for a human
 │   ├── css/
 │   │   ├── style.css           shared tokens + components (panel, badge, btn, nav, fields)
 │   │   ├── explorer.css        Explorer-only styles

@@ -3,44 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IDX Scrapper</title>
+<title>IDX Scrapper — Dashboard</title>
 <link rel="stylesheet" href="/css/style.css">
-<link rel="stylesheet" href="/css/explorer.css">
+<link rel="stylesheet" href="/css/dashboard.css">
 </head>
 <body>
 <main>
   <header class="page-head">
     <h1>IDX SCRAPPER</h1>
-    <p class="sub">Indonesia Stock Exchange — live JSON via local proxy</p>
+    <p class="sub">Indonesia Stock Exchange — auto-refreshing dashboard</p>
   </header>
   <script src="/js/nav.js"></script>
 
-  <section data-sec="endpoints" class="panel">
-    <div class="panel-head">
-      <h2>ENDPOINT</h2>
-      <span class="badge muted" id="count">0 LOADED</span>
-    </div>
+  <div class="dash-toolbar">
+    <button id="refresh" class="btn primary">Refresh</button>
+    <span class="badge muted" id="last-updated">—</span>
+  </div>
 
-    <div class="controls">
-      <div class="field">
-        <label for="endpoint">Path</label>
-        <select id="endpoint"></select>
+  <section data-sec="overview" class="panel overview-hero" id="overview-panel">
+    <div class="panel-head"><h2>MARKET OVERVIEW — IHSG</h2></div>
+    <div class="hero-row">
+      <div class="hero-value">
+        <span class="hero-number" id="ihsg-close">—</span>
+        <span class="hero-change" id="ihsg-change">—</span>
       </div>
-      <div class="field grow">
-        <label for="query">Query</label>
-        <input id="query" type="text" value="" autocomplete="off" spellcheck="false">
+      <div class="hero-secondary">
+        <div class="stat-tile">
+          <div class="value" id="ihsg-value">—</div>
+          <div class="label">Value traded (Rp)</div>
+        </div>
+        <div class="stat-tile">
+          <div class="value" id="ihsg-volume">—</div>
+          <div class="label">Volume (shares)</div>
+        </div>
       </div>
-      <button id="fetch" class="btn primary">Fetch</button>
     </div>
-
-    <div class="status-row">
-      <span class="badge" id="status">—</span>
-      <span class="badge muted" id="timing">—</span>
-    </div>
-
-    <pre id="result">Pick an endpoint and hit Fetch.</pre>
   </section>
+
+  <section data-sec="sector" class="panel dash-row">
+    <div class="panel-head"><h2>SECTOR PERFORMANCE (% CHANGE)</h2></div>
+    <div class="chart-slot" id="chart-sector">loading…</div>
+  </section>
+
+  <section data-sec="benchmark" class="panel dash-row">
+    <div class="panel-head"><h2>BENCHMARK INDICES (PTS / %)</h2></div>
+    <div id="benchmark-table">loading…</div>
+  </section>
+
+  <div class="dash-grid dash-row">
+    <section data-sec="value" class="panel">
+      <div class="panel-head"><h2>TOP VALUE (RP)</h2></div>
+      <div class="chart-slot" id="chart-value">loading…</div>
+    </section>
+
+    <section data-sec="gainer" class="panel">
+      <div class="panel-head"><h2>TOP GAINER (%)</h2></div>
+      <div class="chart-slot" id="chart-gainer">loading…</div>
+    </section>
+
+    <section data-sec="volume" class="panel">
+      <div class="panel-head"><h2>TOP VOLUME (SHARES)</h2></div>
+      <div class="chart-slot" id="chart-volume">loading…</div>
+    </section>
+  </div>
 </main>
-<script src="/js/app.js"></script>
+<script type="module" src="/js/dashboard.js"></script>
 </body>
 </html>
