@@ -6,20 +6,19 @@ const REFRESH_MS = 60_000;
 
 // IDX-IC sector classification — the 11 sector indices inside GetIndexSummary's
 // response, picked out by code since plenty of non-sector indices also start "IDX".
-// Labels kept short on purpose — the chart's label column is fixed-width and SVG text
-// doesn't wrap; a long label overflows into the bar area (see charts.js labelW).
+// Chart labels are short codes (each sits in a narrow column); full names show on hover.
 const SECTORS = [
-  ["IDXENERGY", "Energy"],
-  ["IDXBASIC", "Basic Mat."],
-  ["IDXINDUST", "Industrials"],
-  ["IDXNONCYC", "Non-Cyclicals"],
-  ["IDXCYCLIC", "Cyclicals"],
-  ["IDXHEALTH", "Healthcare"],
-  ["IDXFINANCE", "Financials"],
-  ["IDXPROPERT", "Property"],
-  ["IDXTECHNO", "Technology"],
-  ["IDXINFRA", "Infra"],
-  ["IDXTRANS", "Transport"],
+  ["IDXENERGY", "ENRG", "Energy"],
+  ["IDXBASIC", "BASC", "Basic Materials"],
+  ["IDXINDUST", "INDU", "Industrials"],
+  ["IDXNONCYC", "NCYC", "Consumer Non-Cyclicals"],
+  ["IDXCYCLIC", "CYCL", "Consumer Cyclicals"],
+  ["IDXHEALTH", "HLTH", "Healthcare"],
+  ["IDXFINANCE", "FINA", "Financials"],
+  ["IDXPROPERT", "PROP", "Properties & Real Estate"],
+  ["IDXTECHNO", "TECH", "Technology"],
+  ["IDXINFRA", "INFR", "Infrastructure"],
+  ["IDXTRANS", "TRNS", "Transportation & Logistics"],
 ];
 
 const BENCHMARKS = ["COMPOSITE", "LQ45", "IDX30", "IDX80", "KOMPAS100", "JII", "ISSI"];
@@ -105,9 +104,9 @@ async function loadIndexSummary() {
       document.getElementById("ihsg-volume").textContent = formatValue(composite.Volume);
     }
 
-    const sectorItems = SECTORS.map(([code, label]) => {
+    const sectorItems = SECTORS.map(([code, label, fullLabel]) => {
       const row = byCode.get(code);
-      return row ? { label, value: percentChange(row) } : null;
+      return row ? { label, fullLabel, value: percentChange(row) } : null;
     })
       .filter(Boolean)
       .sort((a, b) => b.value - a.value);

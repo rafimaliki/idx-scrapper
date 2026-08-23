@@ -11,6 +11,8 @@
   gap: 1.5rem;
 }
 
+.dash-row { margin-top: 2rem; }
+
 .chart-slot {
   min-height: 2rem;
   font-family: var(--font-mono);
