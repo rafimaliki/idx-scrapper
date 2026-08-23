@@ -158,8 +158,8 @@
       narrow test, not a guarantee; it hasn't been pushed further. The only throttling
       behavior actually found is the session-scoped one above: not "N requests per
       minute," but "this session has been alive too long." This proxy doesn't add its
-      own rate limiting, retry, or backoff (see <code>docs/idx-api.md</code>) — it stays
-      under the observed threshold by not reusing sessions, not by pacing requests.
+      own rate limiting, retry, or backoff — it stays under the observed threshold by
+      not reusing sessions, not by pacing requests.
       Keep usage reasonable rather than relying on either side to enforce it.
     </p>
   </section>
