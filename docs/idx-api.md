@@ -102,6 +102,35 @@ for market analysis (market overview + sector performance + benchmarks) — befo
 reaching for a new endpoint, check whether the data is already sitting unused in a
 response you're already fetching.
 
+### Historical data exists, but costs one request per trading day
+
+`GetIndexSummary` accepts a `date=YYYYMMDD` param — confirmed live: `date=20260701` and
+`date=20260821` returned genuinely different `Close`/`Change`/`IndexSummaryID` values
+for COMPOSITE, not the same row twice. Found via IDX's own "Historikal" tab on
+`/id/data-pasar/ringkasan-perdagangan/ringkasan-indeks` — reverse-engineered its lazy
+chunk (webpack chunk ids `[1,2,5,15]`, resolved via the id→hash manifest that lives in
+the common `a5dd43c.js` runtime chunk fetched on every page — that manifest is the way
+to find any lazy component's chunk without guessing).
+
+There is **no date-range/batch parameter** — the "Historikal" tab itself is a
+single-date table lookup, not a chart, and takes one date at a time. A real time series
+(daily closes over N days) means **N separate requests**, one per trading day. IDX
+trades ~5 days/week, so a 1-month series is ~21 requests, 6 months is ~125. At this
+proxy's 1s/request pace (`src/rate-limiter.js`) that's minutes of sequential requests,
+and — given the session/volume-triggered blocks already documented above — a real risk
+of tripping another cooldown on a naive "just fetch the whole range" implementation.
+
+If building a historical chart: default to a short range (days, not months), cache the
+assembled series server-side so a repeat view is free, and treat a long range as
+something the user opts into rather than the default — not something to fetch eagerly
+on every page load.
+
+`GetStockSummary` (`/primary/TradingSummary/GetStockSummary`, found via the
+`ringkasan-saham` page, `4efca17.js`) returns today's OHLC-ish snapshot for every listed
+stock in one call — likely accepts the same `date` param by the same pattern (not yet
+confirmed live), which is the path to a per-stock historical chart like Google
+Finance's, filtering the response to one `Code`.
+
 ## Financial & annual reports
 
 `GetFinancialReport` was found by fetching the Nuxt page

@@ -1,8 +1,8 @@
 // Single source of truth for the top nav — add a page here, it shows up everywhere.
 const LINKS = [
-  { href: "/", label: "Explorer" },
-  { href: "/dashboard.html", label: "Dashboard" },
+  { href: "/", label: "Dashboard" },
   { href: "/reports.html", label: "Reports" },
+  { href: "/explorer.html", label: "API Explorer" },
   { href: "/how-it-works.html", label: "How It Works" },
 ];
 
