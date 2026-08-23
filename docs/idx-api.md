@@ -42,6 +42,8 @@ directly even once TLS is solved. The backend proxy (`src/idx-client.js` +
 200  /primary/TradingSummary/GetIndexSummary?length=10&start=0
 200  /primary/StockData/GetSecuritiesStock?start=0&length=5
 200  /primary/ListedCompany/GetCompanyProfiles?start=0&length=5
+200  /primary/ListedCompany/GetFinancialReport?indexFrom=0&pageSize=10&year=2025&reportType=rdf&EmitenType=s&periode=tw1&kodeEmiten=&SortColumn=&SortOrder=asc
+200  /primary/Helper/GetEmiten?emitenType=s
 
 503  /primary/Home/GetTopLoser
 503  /primary/Home/GetTopFrequency
@@ -73,6 +75,34 @@ Everything else returns a DataTables envelope:
 
 `GetSecuritiesStock` **ignores `length`** — `?start=0&length=5` returns all 962 rows
 (132 KB). Paginate client-side or expect the full payload.
+
+## Financial & annual reports
+
+`GetFinancialReport` was found by fetching the Nuxt page
+`https://idx.co.id/id/perusahaan-tercatat/laporan-keuangan-dan-tahunan` and grepping its
+`/_nuxt/*.js` chunks for `/primary/` — the initial HTML is client-rendered and has no
+API calls embedded. Params, read straight out of the component source:
+
+| Param | Meaning | Values seen |
+|---|---|---|
+| `reportType` | statement vs annual report | `rdf` = financial statement, `rda` = annual report |
+| `periode` | which period | `tw1`/`tw2`/`tw3` = quarters 1-3, `audit` = annual/audited |
+| `EmitenType` | security type | `s` stock, `o` bond, `etf`, `dd`, `eba`, `so`, `*` all |
+| `year`, `kodeEmiten`, `indexFrom`, `pageSize`, `SortColumn`, `SortOrder` | as named | `kodeEmiten` blank = all companies |
+
+Each result's `Attachments[]` gives the actual files — `File_Path` is a path under
+`/Portals/0/StaticData/ListedCompanies/...` (PDF/XLSX/ZIP per report).
+
+**File downloads are not proxied — they link straight to idx.co.id.** TLS
+fingerprinting only ever blocked *this proxy's* server-to-server requests; a user's own
+browser navigating to a link has a real TLS fingerprint already and was never blocked
+(verified: `GET` on a `File_Path` directly, `200`, correct content-type, no challenge).
+`public/reports.js` builds attachment links as `https://idx.co.id` + `encodeURI(File_Path)`
+rather than routing them through `/api`. Don't "fix" this into a proxy route — it would
+add binary-response handling for zero benefit.
+
+`GetEmiten` (`/primary/Helper/GetEmiten?emitenType=s`) returns the full company code/name
+list used to populate the site's own autocomplete — same access rules as everything else.
 
 ## If it starts 403ing again
 

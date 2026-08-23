@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDX Scrapper — Reports</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/reports.css">
+</head>
+<body>
+<main>
+  <header class="page-head">
+    <h1>IDX SCRAPPER</h1>
+    <p class="sub">Financial statements &amp; annual reports, per listed company</p>
+  </header>
+  <script src="/nav.js"></script>
+
+  <section data-sec="reports" class="panel">
+    <div class="panel-head">
+      <h2>FILTERS</h2>
+      <span class="badge muted" id="count">0 RESULTS</span>
+    </div>
+
+    <div class="controls">
+      <div class="field">
+        <label for="f-year">Year</label>
+        <input id="f-year" type="number" min="2000" max="2100" step="1">
+      </div>
+      <div class="field">
+        <label for="f-period">Period</label>
+        <select id="f-period">
+          <option value="tw1">Quarter 1</option>
+          <option value="tw2">Quarter 2</option>
+          <option value="tw3">Quarter 3</option>
+          <option value="audit">Annual (Audited)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-report-type">Report Type</label>
+        <select id="f-report-type">
+          <option value="rdf">Financial Statement</option>
+          <option value="rda">Annual Report</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-emiten-type">Security Type</label>
+        <select id="f-emiten-type">
+          <option value="s">Stock</option>
+          <option value="o">Bond</option>
+          <option value="etf">ETF</option>
+          <option value="dd">DD</option>
+          <option value="eba">EBA</option>
+          <option value="so">SO</option>
+        </select>
+      </div>
+      <div class="field grow">
+        <label for="f-code">Company Code</label>
+        <input id="f-code" type="text" placeholder="e.g. BBRI (blank = all)" autocomplete="off" spellcheck="false">
+      </div>
+      <button id="search" class="btn primary">Search</button>
+    </div>
+
+    <div id="table-wrap">Pick filters and hit Search.</div>
+
+    <div class="pager">
+      <button id="prev" class="btn">&larr; Prev</button>
+      <span class="badge muted" id="page-indicator">page 1</span>
+      <button id="next" class="btn">Next &rarr;</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="/reports.js"></script>
+</body>
+</html>
