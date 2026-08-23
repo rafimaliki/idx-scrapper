@@ -1,0 +1,86 @@
+# idx-scrapper
+
+Local proxy + web UI that fetches Indonesia Stock Exchange (idx.co.id) internal JSON
+endpoints and renders them for a human. Node.js backend, vanilla frontend, no build step.
+
+```
+npm install
+npm start        # http://localhost:8000
+npm test
+```
+
+## Hard constraints
+
+- **TLS impersonation, not headers** — idx.co.id fingerprints the TLS/HTTP2 handshake
+  (Cloudflare JA3/JA4). Any client without a real-browser fingerprint gets `403` no
+  matter what headers or cookies it sends. `src/idx-client.js` must go through `impit`
+  (or an equivalent TLS-impersonating client) — never native `fetch`/`http` to
+  idx.co.id. See `docs/idx-api.md` before touching this file.
+- **Backend proxy is mandatory, not optional** — IDX sends no CORS headers, so the
+  browser can never call idx.co.id directly. The frontend only ever talks to this
+  server's own `/api` route.
+- **Path allowlist on `/api`** — the proxy forwards to an upstream host; without an
+  allowlist it's an open relay. `src/allowlist.js` is the single source of truth for
+  which `/primary/*` paths are servable. Adding an endpoint means adding it there, not
+  loosening the check.
+- **Bind to `127.0.0.1`** — this is a local tool. Binding wider turns the allowlist gap
+  into a real exposure; if that ever needs to change, it's a deliberate decision, not a
+  default.
+
+## Layout
+
+```
+idx-scrapper/
+├── public/                served as-is, no build step
+│   ├── index.html
+│   ├── style.css           editorial-brutalist tokens
+│   └── app.js               fetch + render, talks only to /api
+├── src/
+│   ├── server.js            entry shell — http server + routing only, no logic
+│   ├── idx-client.js         impit wrapper — the only file that talks to idx.co.id
+│   ├── allowlist.js          permitted /primary/* paths — edit here to add an endpoint
+│   └── static-server.js      serves public/
+├── docs/
+│   └── idx-api.md            endpoint reference, response shapes, failure playbook
+├── test/
+│   └── allowlist.test.js
+├── package.json
+└── .gitignore
+```
+
+## Code rules
+
+- **karpathy-guidelines** — surgical diffs, no speculative scope, state assumptions,
+  leave a verifiable check.
+- **ponytail (full)** — laziest thing that works. Mark shortcuts
+  `// ponytail: <ceiling>, <upgrade path>`.
+- **caveman (ultra)** — chat prose only. Code, comments, commits, and docs stay normal
+  clear English.
+- **editorial-brutalist** — load it before writing or editing `public/style.css`.
+- One responsibility per file. **300 lines soft / 500 hard** — past it, split along a
+  seam (a group of functions that share state or a subject), not at a line count.
+- SOLID, read honestly: one reason to change per file; add a new endpoint by adding a
+  line to `allowlist.js`, not by editing a chain of `if`s; `idx-client.js` and
+  `static-server.js` each take the narrowest input that does their job.
+
+## Skills
+
+`/feat` for feature work, `/git` for every git/gh operation. Both are repo-agnostic;
+conventions here win over their defaults.
+
+## Docs
+
+| File | Read it when… |
+|---|---|
+| `docs/idx-api.md` | touching `src/idx-client.js`, adding an endpoint to `src/allowlist.js`, or debugging a 403/503 |
+
+## Definition of done
+
+- `npm start` serves `http://localhost:8000`; `index.html` loads with the
+  editorial-brutalist styling applied.
+- A request through `/api` to a verified endpoint (e.g.
+  `/api?path=/primary/Home/GetTopValue?resultCount=7`) returns `200` JSON.
+- A path not in `src/allowlist.js` gets rejected by the proxy itself, before any
+  request reaches idx.co.id.
+- `npm test` passes.
+- No file over the ceiling without a note in this list saying why.
