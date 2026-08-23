@@ -53,8 +53,11 @@ directly even once TLS is solved. The backend proxy (`src/idx-client.js` +
 **`503` means the path doesn't exist** (IDX's own router, HTML error page) — it is not a
 block. A real block is `403` with an empty body. Don't conflate them when debugging.
 
-Rate limiting: 10 rapid sequential requests all returned 200, no throttling observed
-(not stress-tested beyond that — be reasonable).
+Rate limiting: 10 rapid sequential requests (fresh process) all returned 200, no
+per-request throttling observed at that volume — not stress-tested beyond that, be
+reasonable. The only throttling behavior actually found is session-scoped, not
+request-count-scoped: see "Verified: session reuse triggers the JS challenge on its
+own" below. This proxy adds no rate limiting or backoff of its own.
 
 ### Response shapes — there are two
 

@@ -15,22 +15,35 @@
   </header>
   <script src="/nav.js"></script>
 
-  <section data-sec="gate" class="panel prose">
-    <div class="panel-head"><h2>THE GATE</h2></div>
-    <p>
-      idx.co.id sits behind Cloudflare's bot management. Before a single byte of the
-      HTTP request is inspected — headers, cookies, User-Agent — Cloudflare's edge
-      fingerprints the shape of the <strong>TLS/HTTP2 handshake itself</strong>: cipher
-      suite order, extensions, ALPN negotiation, and other low-level details that differ
-      between a real browser build and a scripting library's default TLS stack. This is
-      JA3/JA4 fingerprinting. A client whose handshake doesn't match a known browser
-      template gets <code>403 Forbidden</code> with an empty body, unconditionally — the
-      request never reaches idx.co.id's own servers.
-    </p>
+  <section data-sec="gate" class="panel">
+    <div class="stat-strip">
+      <div class="stat-tile">
+        <div class="value">2</div>
+        <div class="label">Signals Cloudflare checks</div>
+      </div>
+      <div class="stat-tile">
+        <div class="value">0</div>
+        <div class="label">Cookies required</div>
+      </div>
+      <div class="stat-tile">
+        <div class="value">~20min</div>
+        <div class="label">Session life before flagged (observed)</div>
+      </div>
+      <div class="stat-tile">
+        <div class="value">6/6</div>
+        <div class="label">Requests OK after the fix (verified)</div>
+      </div>
+    </div>
   </section>
 
   <section class="panel diagram-panel">
     <div class="panel-head"><h2>THE TWO PATHS</h2></div>
+    <p class="caption">
+      idx.co.id fingerprints the <strong>TLS/HTTP2 handshake itself</strong> — cipher
+      order, extensions, ALPN — before it looks at a single header or cookie. A client
+      whose handshake doesn't match a real browser template never reaches idx.co.id at
+      all.
+    </p>
     <svg class="diagram" viewBox="0 0 960 240" role="img"
       aria-label="Diagram: a native client fails Cloudflare's TLS fingerprint check and gets 403. This proxy, using a TLS-impersonating client, passes the fingerprint check and a velocity/behavior score, then reaches IDX and returns 200 JSON.">
       <defs>
@@ -71,60 +84,105 @@
     </svg>
   </section>
 
-  <section data-sec="gap" class="panel prose">
-    <div class="panel-head"><h2>WHAT'S CHECKED, WHAT ISN'T</h2></div>
-    <ul>
-      <li><span class="tag checked">checked</span> the TLS handshake's byte-level shape, against a library of known browser fingerprints.</li>
-      <li><span class="tag missing">missing</span> any application-level credential on the <code>/primary/*</code> JSON endpoints — no API key, no CSRF token, no authenticated session.</li>
-      <li><span class="tag missing">missing</span> proof that a real JavaScript engine executed anything. The fingerprint check happens at the TLS layer, before any JS would run — a client that reproduces the same handshake as a real browser passes the same gate a real browser would, without being one.</li>
-      <li><span class="tag missing">missing</span> any warm-up requirement. A cold session — first request a brand-new process ever makes — succeeds immediately. See <code>docs/idx-api.md</code>.</li>
-    </ul>
-    <p>
-      TLS fingerprinting authenticates <em>how a request was sent</em>, not <em>what sent
-      it</em>. The handshake is deterministic: reproduce the same cipher order,
-      extensions, and ALPN list a real Chrome build sends, and the edge cannot tell the
-      copy from the original — it never asked for anything beyond that shape.
-      <code>impit</code> (Rust/reqwest, Chrome TLS template) produces that exact
-      handshake without running a browser or any JavaScript.
+  <section data-sec="gap" class="panel">
+    <div class="panel-head"><h2>CHECKED VS. MISSING</h2></div>
+    <div class="icon-grid">
+      <div class="icon-col">
+        <h3 class="pos">Checked</h3>
+        <div class="icon-card">
+          <svg class="icon pos" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+          <div><strong>TLS handshake shape</strong><span>Cipher order, extensions, ALPN — matched against known browser templates.</span></div>
+        </div>
+        <div class="icon-card">
+          <svg class="icon pos" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>
+          <div><strong>Session velocity</strong><span>Found live, not documented anywhere: repeated requests on one session eventually get flagged.</span></div>
+        </div>
+      </div>
+      <div class="icon-col">
+        <h3 class="neg">Missing</h3>
+        <div class="icon-card">
+          <svg class="icon neg" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          <div><strong>App-level credential</strong><span>No API key, CSRF token, or authenticated session on the <code>/primary/*</code> endpoints.</span></div>
+        </div>
+        <div class="icon-card">
+          <svg class="icon neg" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          <div><strong>JS execution proof</strong><span>The check happens at the TLS layer, before any JavaScript would run.</span></div>
+        </div>
+        <div class="icon-card">
+          <svg class="icon neg" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          <div><strong>Warm-up requirement</strong><span>A cold session's first-ever request succeeds immediately.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section data-sec="tell" class="panel">
+    <div class="panel-head"><h2>THE BEHAVIORAL TELL</h2></div>
+    <p class="caption">
+      Live-observed 2026-08-23: one long-lived session, same TLS profile, no code
+      change — reused too long, it draws Cloudflare's JS "managed challenge" on every
+      request. A fresh session per request doesn't.
+    </p>
+    <div class="compare-row">
+      <span class="compare-label">Same session, reused</span>
+      <span class="chip wide">~12 requests / 20 min</span>
+      <span class="arrow-sep">&rarr;</span>
+      <span class="chip bad">CHALLENGE</span>
+    </div>
+    <div class="compare-row">
+      <span class="compare-label">Fresh session / request</span>
+      <span class="chip ok">200</span><span class="chip ok">200</span><span class="chip ok">200</span>
+      <span class="chip ok">200</span><span class="chip ok">200</span><span class="chip ok">200</span>
+      <span class="arrow-sep">6/6, verified</span>
+    </div>
+  </section>
+
+  <section data-sec="ratelimit" class="panel">
+    <div class="panel-head"><h2>RATE LIMITS</h2></div>
+    <div class="stat-strip small">
+      <div class="stat-tile">
+        <div class="value ok">10</div>
+        <div class="label">Rapid sequential requests tested, fresh process</div>
+      </div>
+      <div class="stat-tile">
+        <div class="value ok">0</div>
+        <div class="label">Of those throttled — all returned 200</div>
+      </div>
+      <div class="stat-tile">
+        <div class="value">NONE</div>
+        <div class="label">Rate limiting or backoff built into this proxy</div>
+      </div>
+    </div>
+    <p class="caption">
+      No evidence of a hard, per-IP request-count limit at that volume — that's a
+      narrow test, not a guarantee; it hasn't been pushed further. The only throttling
+      behavior actually found is the session-scoped one above: not "N requests per
+      minute," but "this session has been alive too long." This proxy doesn't add its
+      own rate limiting, retry, or backoff (see <code>docs/idx-api.md</code>) — it stays
+      under the observed threshold by not reusing sessions, not by pacing requests.
+      Keep usage reasonable rather than relying on either side to enforce it.
     </p>
   </section>
 
   <section data-sec="cookies" class="panel">
     <div class="panel-head"><h2>COOKIES &amp; CLEARANCE</h2></div>
-    <div class="status-block ok">
-      None required. A cold session gets <code>200</code> on its first-ever request —
-      no cookie exchange, no warm-up. <code>__cf_bm</code>, <code>_cfuvid</code>, and
-      IDX's own session cookies were tested and do nothing when replayed outside their
-      originating client's fingerprint; this proxy sends none of them and doesn't need
-      to.
+    <div class="stat-strip small">
+      <div class="stat-tile">
+        <div class="value ok">0</div>
+        <div class="label">Cookies sent by this proxy</div>
+      </div>
+      <div class="stat-tile">
+        <div class="value">~30min</div>
+        <div class="label">cf_clearance TTL (Cloudflare default, unverified here)</div>
+      </div>
     </div>
-    <div class="status-block warn">
-      If Cloudflare's JS challenge fully engages and a real browser solves it,
-      Cloudflare issues a <code>cf_clearance</code> cookie — commonly a ~30 minute
-      default TTL. That figure is Cloudflare's general public behavior, <strong>not
-      measured against idx.co.id</strong> — this proxy has no JS engine and cannot solve
-      that challenge. It doesn't need to; see below.
-    </div>
-  </section>
-
-  <section data-sec="tell" class="panel prose">
-    <div class="panel-head"><h2>THE BEHAVIORAL TELL</h2></div>
-    <p>
-      TLS fingerprinting isn't the only signal in play. Live-observed 2026-08-23: a
-      single long-lived TLS-impersonation session making roughly a dozen requests over
-      twenty minutes started drawing Cloudflare's JS "managed challenge" interstitial on
-      every request — same handshake, same profile, no code change. A brand-new process
-      hitting the identical endpoint immediately after got a clean <code>200</code>.
-      Restarting the proxy (a fresh session) cleared it instantly; 6 consecutive
-      requests afterward all came back <code>200</code>.
-    </p>
-    <p>
-      Conclusion: Cloudflare also scores request velocity/session behavior,
-      independent of whether the TLS fingerprint is valid. This proxy's fix isn't to
-      defeat that scoring — it can't solve a live JS challenge — it's to stay under
-      whatever threshold triggers it, by never reusing one session long enough to look
-      automated. <code>src/idx-client.js</code> opens a fresh TLS-impersonation session
-      per request rather than one shared for the server's lifetime.
+    <p class="caption">
+      A cold session gets <code>200</code> on its first-ever request — no cookie
+      exchange needed. <code>__cf_bm</code>, <code>_cfuvid</code>, and IDX's own session
+      cookies do nothing when replayed outside their originating client, so this proxy
+      sends none. A <code>cf_clearance</code> cookie only appears once a real browser
+      solves Cloudflare's JS challenge — this proxy has no JS engine and never triggers
+      that path.
     </p>
   </section>
 </main>
