@@ -24,6 +24,9 @@
    stretch bars/text uniformly to fill any container, which reads huge in a full-width
    panel (the viewBox's font-size is in SVG units, so it scales with everything else). */
 .chart { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto; }
+/* Line chart's viewBox is intentionally wider (700 vs 440) — the shared 520px cap would
+   shrink it below 1:1 scale and take its 12px text under the legibility floor. */
+.chart.chart-wide { max-width: 720px; }
 .chart-label { font-family: var(--font-mono); font-size: 12px; fill: var(--ink); }
 .chart-value {
   font-family: var(--font-mono);
@@ -35,6 +38,10 @@
 .chart-bar-pos { fill: var(--pos); stroke: var(--ink); stroke-width: 2; }
 .chart-bar-neg { fill: var(--neg); stroke: var(--ink); stroke-width: 2; }
 .chart-zero-line { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 2 2; }
+.chart-line-pos { fill: none; stroke: var(--pos); stroke-width: 2.5; }
+.chart-line-neg { fill: none; stroke: var(--neg); stroke-width: 2.5; }
+.chart-area-pos { fill: var(--pos); opacity: 0.12; stroke: none; }
+.chart-area-neg { fill: var(--neg); opacity: 0.12; stroke: none; }
 
 /* Hero border color is set inline per-refresh (--sec swapped to pos/neg) so the
    panel's top rule reads as a market-direction cue instead of a fixed section color. */

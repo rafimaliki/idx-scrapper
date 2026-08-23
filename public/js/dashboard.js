@@ -1,4 +1,4 @@
-import { barChart, divergingBarChart, formatValue } from "./charts.js";
+import { barChart, divergingBarChart, lineChart, formatValue } from "./charts.js";
 
 // Backoff on a real block/challenge is server-side (src/rate-limiter.js). This just
 // skips polling while the tab isn't visible, to keep baseline request volume down.
@@ -121,10 +121,38 @@ async function loadIndexSummary() {
   }
 }
 
+async function loadHistory() {
+  const slot = document.getElementById("chart-history");
+  try {
+    const res = await fetch("/history?index=COMPOSITE&days=21");
+    if (!res.ok) {
+      const info = await res.json().catch(() => ({}));
+      throw new Error(info.retryAfterSeconds ? `rate limited, retry in ${info.retryAfterSeconds}s` : `status ${res.status}`);
+    }
+    const { series } = await res.json();
+    if (series.length < 2) {
+      slot.textContent = series.length ? "not enough data yet" : "no data";
+      return;
+    }
+
+    const items = series.map((p) => ({ label: p.date.slice(5), value: p.close }));
+    slot.replaceChildren(lineChart(items));
+
+    const change = series[series.length - 1].close - series[0].close;
+    const pct = (change / series[0].close) * 100;
+    const badge = document.getElementById("history-badge");
+    badge.className = `badge ${change >= 0 ? "ok" : "err"}`;
+    badge.textContent = `${change >= 0 ? "+" : ""}${change.toFixed(2)} (${change >= 0 ? "+" : ""}${pct.toFixed(2)}%) over ${series.length}d`;
+  } catch (e) {
+    slot.textContent = `error: ${e.message}`;
+  }
+}
+
 async function refreshAll() {
   document.getElementById("last-updated").textContent = "loading…";
   await Promise.all([
     loadIndexSummary(),
+    loadHistory(),
     loadMover("chart-value", "/primary/Home/GetTopValue", "resultCount=5", "Value", ""),
     loadMover("chart-gainer", "/primary/Home/GetTopGainer", "resultCount=5", "Percent", "%"),
     loadMover("chart-volume", "/primary/Home/GetTopVolume", "resultCount=5", "Volume", ""),

@@ -37,6 +37,10 @@ npm test
   triggers a cooldown on any non-JSON response (the block/challenge page is always
   HTML, regardless of status code — verified as both `403` and `429`). Don't call
   `impit` directly from anywhere except `idx-client.js`.
+- **Historical data costs one request per trading day — there's no range param.**
+  `src/history-fetcher.js` fetches N weekdays sequentially and caches the assembled
+  series (4h TTL). Keep default ranges short (days, not months) and treat a long range
+  as something a user opts into, never the default — see docs/idx-api.md.
 
 ## Layout
 
@@ -64,12 +68,13 @@ idx-scrapper/
 │   ├── server.js            entry shell — http server + routing only, no logic
 │   ├── idx-client.js         impit wrapper — the only file that talks to idx.co.id
 │   ├── rate-limiter.js        throttle + cooldown gate in front of idx-client's calls
+│   ├── history-fetcher.js      assembles a daily series from N single-day requests, cached
 │   ├── allowlist.js          permitted /primary/* paths — edit here to add an endpoint
 │   └── static-server.js      serves public/
 ├── docs/
 │   └── idx-api.md            endpoint reference, response shapes, failure playbook
 ├── test/
-│   └── allowlist.test.js
+│   └── allowlist.test.js, history-fetcher.test.js, ...
 ├── package.json
 └── .gitignore
 ```

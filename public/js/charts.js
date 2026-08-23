@@ -85,6 +85,50 @@ export function divergingBarChart(items, unit = "") {
   return svg;
 }
 
+// Line chart with a filled area, for a time series (e.g. daily closes). Points are
+// spaced evenly by index, not by actual date gaps — fine for a roughly-regular trading
+// calendar, wrong if the series has large uneven gaps.
+export function lineChart(items) {
+  const width = 700;
+  const height = 240;
+  const padTop = 20;
+  const padBottom = 28;
+  const padX = 4;
+  const plotW = width - padX * 2;
+  const plotH = height - padTop - padBottom;
+
+  const values = items.map((i) => i.value);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+
+  const points = items.map((item, i) => {
+    const x = padX + (items.length > 1 ? (i / (items.length - 1)) * plotW : plotW / 2);
+    const y = padTop + (1 - (item.value - min) / range) * plotH;
+    return [x, y];
+  });
+
+  const positive = items[items.length - 1].value >= items[0].value;
+  const svg = el("svg", {
+    viewBox: `0 0 ${width} ${height}`,
+    class: "chart chart-wide",
+    role: "img",
+    "aria-label": `${items[0].label}: ${items[0].value.toFixed(2)} to ${items[items.length - 1].label}: ${items[items.length - 1].value.toFixed(2)}`,
+  });
+
+  const lineStr = points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const areaStr = `${padX},${padTop + plotH} ${lineStr} ${padX + plotW},${padTop + plotH}`;
+
+  svg.append(
+    el("polygon", { points: areaStr, class: `chart-area-${positive ? "pos" : "neg"}` }),
+    el("polyline", { points: lineStr, class: `chart-line-${positive ? "pos" : "neg"}` }),
+    el("text", { x: padX, y: height - 6, class: "chart-label" }, items[0].label),
+    el("text", { x: padX + plotW, y: height - 6, class: "chart-label", "text-anchor": "end" }, items[items.length - 1].label)
+  );
+
+  return svg;
+}
+
 function el(tag, attrs, text) {
   const node = document.createElementNS(SVG_NS, tag);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
