@@ -33,29 +33,37 @@ npm test
   verified live: a long-lived session making repeated requests eventually draws
   Cloudflare's JS "managed challenge" even with an unchanged TLS fingerprint. Don't
   hoist the client back to module scope for a "performance" win.
+- **All calls to idx.co.id go through `src/rate-limiter.js`** — it paces requests and
+  triggers a cooldown on any non-JSON response (the block/challenge page is always
+  HTML, regardless of status code — verified as both `403` and `429`). Don't call
+  `impit` directly from anywhere except `idx-client.js`.
 
 ## Layout
 
 ```
 idx-scrapper/
-├── public/                served as-is, no build step
+├── public/                served as-is, no build step. HTML = routes, at the root;
+│   │                      css/ and js/ hold assets those routes load.
 │   ├── index.html           Explorer — manual endpoint picker
 │   ├── dashboard.html        Dashboard — auto-refreshing overview
 │   ├── reports.html           Reports — financial/annual report browser
 │   ├── how-it-works.html      the scraping mechanism, written up for a human
-│   ├── nav.js                shared nav, single source of truth for page links
-│   ├── charts.js              hand-rolled SVG bar chart, no charting lib
-│   ├── app.js                Explorer logic, talks only to /api
-│   ├── dashboard.js           Dashboard logic, talks only to /api
-│   ├── reports.js              Reports logic — search via /api, downloads link direct
-│   ├── style.css              shared tokens + components (panel, badge, btn, nav, fields)
-│   ├── explorer.css            Explorer-only styles
-│   ├── dashboard.css           Dashboard-only styles
-│   ├── reports.css             Reports-only styles (table, pager)
-│   └── how-it-works.css        How It Works-only styles (prose, diagram)
+│   ├── css/
+│   │   ├── style.css           shared tokens + components (panel, badge, btn, nav, fields)
+│   │   ├── explorer.css        Explorer-only styles
+│   │   ├── dashboard.css       Dashboard-only styles
+│   │   ├── reports.css         Reports-only styles (table, pager)
+│   │   └── how-it-works.css    How It Works-only styles (prose, diagram)
+│   └── js/
+│       ├── nav.js              shared nav, single source of truth for page links
+│       ├── charts.js           hand-rolled SVG bar chart, no charting lib
+│       ├── app.js              Explorer logic, talks only to /api
+│       ├── dashboard.js        Dashboard logic, talks only to /api
+│       └── reports.js          Reports logic — search via /api, downloads link direct
 ├── src/
 │   ├── server.js            entry shell — http server + routing only, no logic
 │   ├── idx-client.js         impit wrapper — the only file that talks to idx.co.id
+│   ├── rate-limiter.js        throttle + cooldown gate in front of idx-client's calls
 │   ├── allowlist.js          permitted /primary/* paths — edit here to add an endpoint
 │   └── static-server.js      serves public/
 ├── docs/
@@ -74,9 +82,10 @@ idx-scrapper/
   `// ponytail: <ceiling>, <upgrade path>`.
 - **caveman (ultra)** — chat prose only. Code, comments, commits, and docs stay normal
   clear English.
-- **editorial-brutalist** — load it before writing or editing any `public/*.css` file.
-  `style.css` holds shared tokens/components; page-specific rules go in that page's own
-  `<page>.css`, not into `style.css` — that split is what keeps it under the ceiling.
+- **editorial-brutalist** — load it before writing or editing any `public/css/*.css`
+  file. `style.css` holds shared tokens/components; page-specific rules go in that
+  page's own `<page>.css`, not into `style.css` — that split is what keeps it under the
+  ceiling.
 - One responsibility per file. **300 lines soft / 500 hard** — past it, split along a
   seam (a group of functions that share state or a subject), not at a line count.
 - SOLID, read honestly: one reason to change per file; add a new endpoint by adding a
