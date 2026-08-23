@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDX Scrapper — Dashboard</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header class="page-head">
+    <h1>IDX SCRAPPER</h1>
+    <p class="sub">Indonesia Stock Exchange — auto-refreshing dashboard</p>
+  </header>
+  <script src="/nav.js"></script>
+
+  <div class="dash-toolbar">
+    <button id="refresh" class="btn primary">Refresh</button>
+    <span class="badge muted" id="last-updated">—</span>
+  </div>
+
+  <div class="dash-grid">
+    <section data-sec="value" class="panel">
+      <div class="panel-head"><h2>TOP VALUE</h2></div>
+      <div class="chart-slot" id="chart-value">loading…</div>
+    </section>
+
+    <section data-sec="gainer" class="panel">
+      <div class="panel-head"><h2>TOP GAINER</h2></div>
+      <div class="chart-slot" id="chart-gainer">loading…</div>
+    </section>
+
+    <section data-sec="volume" class="panel">
+      <div class="panel-head"><h2>TOP VOLUME</h2></div>
+      <div class="chart-slot" id="chart-volume">loading…</div>
+    </section>
+
+    <section data-sec="summary" class="panel">
+      <div class="stat-tile">
+        <div class="label">Trading Summary — records</div>
+        <div class="value" id="stat-summary">—</div>
+      </div>
+    </section>
+
+    <section data-sec="stock" class="panel">
+      <div class="stat-tile">
+        <div class="label">Securities Stock — records</div>
+        <div class="value" id="stat-stock">—</div>
+      </div>
+    </section>
+
+    <section data-sec="company" class="panel">
+      <div class="stat-tile">
+        <div class="label">Company Profiles — records</div>
+        <div class="value" id="stat-company">—</div>
+      </div>
+    </section>
+  </div>
+</main>
+<script type="module" src="/dashboard.js"></script>
+</body>
+</html>

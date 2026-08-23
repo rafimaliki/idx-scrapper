@@ -26,15 +26,23 @@ npm test
 - **Bind to `127.0.0.1`** — this is a local tool. Binding wider turns the allowlist gap
   into a real exposure; if that ever needs to change, it's a deliberate decision, not a
   default.
+- **`idx-client.js` creates a new `Impit` session per request, never a shared one** —
+  verified live: a long-lived session making repeated requests eventually draws
+  Cloudflare's JS "managed challenge" even with an unchanged TLS fingerprint. Don't
+  hoist the client back to module scope for a "performance" win.
 
 ## Layout
 
 ```
 idx-scrapper/
 ├── public/                served as-is, no build step
-│   ├── index.html
-│   ├── style.css           editorial-brutalist tokens
-│   └── app.js               fetch + render, talks only to /api
+│   ├── index.html           Explorer — manual endpoint picker
+│   ├── dashboard.html        Dashboard — auto-refreshing overview
+│   ├── nav.js                shared nav, single source of truth for page links
+│   ├── charts.js              hand-rolled SVG bar chart, no charting lib
+│   ├── app.js                Explorer logic, talks only to /api
+│   ├── dashboard.js           Dashboard logic, talks only to /api
+│   └── style.css             editorial-brutalist tokens
 ├── src/
 │   ├── server.js            entry shell — http server + routing only, no logic
 │   ├── idx-client.js         impit wrapper — the only file that talks to idx.co.id

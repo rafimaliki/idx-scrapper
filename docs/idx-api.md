@@ -77,12 +77,29 @@ Everything else returns a DataTables envelope:
 ## If it starts 403ing again
 
 1. Confirm it's a real block: `403` + empty body, not `503` + HTML.
-2. Bump the impersonation target in `src/idx-client.js` (a newer `browser` value) —
+2. If the body is an interstitial HTML page (`<title>Just a moment...</title>`,
+   `cType: 'managed'`), that's Cloudflare's JS managed challenge, not a plain block —
+   see the session-reuse note below before touching the impersonation profile.
+3. Bump the impersonation target in `src/idx-client.js` (a newer `browser` value) —
    Cloudflare's fingerprint set moves, so an old profile eventually stops matching.
-3. If Cloudflare adds a JS challenge (interstitial HTML instead of JSON), TLS
+4. If the JS challenge persists with a fresh session and a current profile, TLS
    impersonation alone is no longer enough — escalate to a real browser
    (Playwright/Puppeteer), issuing the API call via the page's own request context.
-4. `node-libcurl` against a curl-impersonate build is the middle option between the two.
+5. `node-libcurl` against a curl-impersonate build is the middle option between the two.
+
+### Verified: session reuse triggers the JS challenge on its own
+
+Live-observed 2026-08-23: a single long-lived `Impit` session making ~12-15 requests
+over ~20 minutes started getting the managed-challenge interstitial on every request —
+same TLS fingerprint, same `browser: "chrome"` profile, no code change. A brand new
+process hitting the identical URL immediately after got a clean `200`. Restarting the
+server (fresh `Impit` instance) cleared it instantly.
+
+Conclusion: Cloudflare is scoring **session/velocity behavior**, not just the TLS
+fingerprint. `src/idx-client.js` now creates a fresh `Impit` instance per request
+instead of one shared across the server's lifetime — confirmed 6/6 consecutive requests
+`200` afterward. If this proxy ever needs connection reuse for performance, recycle the
+session every N requests or M minutes rather than going back to one session forever.
 
 ## Open relay risk
 
