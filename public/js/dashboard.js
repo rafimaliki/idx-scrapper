@@ -1,8 +1,26 @@
-import { barChart } from "./charts.js";
+import { barChart, divergingBarChart, formatValue } from "./charts.js";
 
 // Backoff on a real block/challenge is server-side (src/rate-limiter.js). This just
 // skips polling while the tab isn't visible, to keep baseline request volume down.
 const REFRESH_MS = 60_000;
+
+// IDX-IC sector classification — the 11 sector indices inside GetIndexSummary's
+// response, picked out by code since plenty of non-sector indices also start "IDX".
+const SECTORS = [
+  ["IDXENERGY", "Energy"],
+  ["IDXBASIC", "Basic Materials"],
+  ["IDXINDUST", "Industrials"],
+  ["IDXNONCYC", "Consumer Non-Cyclicals"],
+  ["IDXCYCLIC", "Consumer Cyclicals"],
+  ["IDXHEALTH", "Healthcare"],
+  ["IDXFINANCE", "Financials"],
+  ["IDXPROPERT", "Properties & Real Estate"],
+  ["IDXTECHNO", "Technology"],
+  ["IDXINFRA", "Infrastructure"],
+  ["IDXTRANS", "Transportation & Logistics"],
+];
+
+const BENCHMARKS = ["COMPOSITE", "LQ45", "IDX30", "IDX80", "KOMPAS100", "JII", "ISSI"];
 
 async function fetchJson(path, query) {
   const res = await fetch(`/api?path=${encodeURIComponent(`${path}?${query}`)}`);
@@ -11,6 +29,10 @@ async function fetchJson(path, query) {
     throw new Error(info.retryAfterSeconds ? `rate limited, retry in ${info.retryAfterSeconds}s` : `status ${res.status}`);
   }
   return res.json();
+}
+
+function percentChange(row) {
+  return (row.Change / row.Previous) * 100;
 }
 
 async function loadMover(slotId, path, query, field, unit) {
@@ -24,27 +46,84 @@ async function loadMover(slotId, path, query, field, unit) {
   }
 }
 
-async function loadStat(id, path, query) {
+function setChangeTile(id, changeValue, percentValue) {
   const el = document.getElementById(id);
+  el.className = `value ${changeValue >= 0 ? "pos" : "neg"}`;
+  el.textContent = `${changeValue >= 0 ? "+" : ""}${changeValue.toFixed(2)} (${percentValue >= 0 ? "+" : ""}${percentValue.toFixed(2)}%)`;
+}
+
+function renderBenchmarkTable(byCode) {
+  const wrap = document.getElementById("benchmark-table");
+  const table = document.createElement("table");
+  table.className = "index-table";
+  const thead = document.createElement("thead");
+  thead.innerHTML = "<tr><th>Index</th><th>Close</th><th>Change</th><th>%</th></tr>";
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  for (const code of BENCHMARKS) {
+    const row = byCode.get(code);
+    const tr = document.createElement("tr");
+    if (!row) {
+      tr.innerHTML = `<td>${code}</td><td colspan="3" class="num">no data</td>`;
+      tbody.appendChild(tr);
+      continue;
+    }
+    const pct = percentChange(row);
+    const sign = pct >= 0 ? "pos" : "neg";
+    const nameCell = document.createElement("td");
+    nameCell.textContent = code;
+    const closeCell = document.createElement("td");
+    closeCell.className = "num";
+    closeCell.textContent = row.Close.toFixed(2);
+    const changeCell = document.createElement("td");
+    changeCell.className = `num ${sign}`;
+    changeCell.textContent = `${row.Change >= 0 ? "+" : ""}${row.Change.toFixed(2)}`;
+    const pctCell = document.createElement("td");
+    pctCell.className = `num ${sign}`;
+    pctCell.textContent = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+    tr.append(nameCell, closeCell, changeCell, pctCell);
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  wrap.replaceChildren(table);
+}
+
+async function loadIndexSummary() {
+  const sectorSlot = document.getElementById("chart-sector");
   try {
-    const data = await fetchJson(path, query);
-    el.textContent = data.recordsTotal ?? "—";
-    el.title = "";
+    const data = await fetchJson("/primary/TradingSummary/GetIndexSummary", "length=50&start=0");
+    const byCode = new Map(data.data.map((row) => [row.IndexCode, row]));
+
+    const composite = byCode.get("COMPOSITE");
+    if (composite) {
+      document.getElementById("ihsg-close").textContent = composite.Close.toFixed(2);
+      setChangeTile("ihsg-change", composite.Change, percentChange(composite));
+      document.getElementById("ihsg-value").textContent = formatValue(composite.Value);
+      document.getElementById("ihsg-volume").textContent = formatValue(composite.Volume);
+    }
+
+    const sectorItems = SECTORS.map(([code, label]) => {
+      const row = byCode.get(code);
+      return row ? { label, value: percentChange(row) } : null;
+    })
+      .filter(Boolean)
+      .sort((a, b) => b.value - a.value);
+    sectorSlot.replaceChildren(divergingBarChart(sectorItems, "%"));
+
+    renderBenchmarkTable(byCode);
   } catch (e) {
-    el.textContent = e.message.startsWith("rate limited") ? "LIMITED" : "ERR";
-    el.title = e.message;
+    sectorSlot.textContent = `error: ${e.message}`;
   }
 }
 
 async function refreshAll() {
   document.getElementById("last-updated").textContent = "loading…";
   await Promise.all([
+    loadIndexSummary(),
     loadMover("chart-value", "/primary/Home/GetTopValue", "resultCount=5", "Value", ""),
     loadMover("chart-gainer", "/primary/Home/GetTopGainer", "resultCount=5", "Percent", "%"),
     loadMover("chart-volume", "/primary/Home/GetTopVolume", "resultCount=5", "Volume", ""),
-    loadStat("stat-summary", "/primary/TradingSummary/GetIndexSummary", "length=10&start=0"),
-    loadStat("stat-stock", "/primary/StockData/GetSecuritiesStock", "start=0&length=5"),
-    loadStat("stat-company", "/primary/ListedCompany/GetCompanyProfiles", "start=0&length=5"),
   ]);
   document.getElementById("last-updated").textContent = new Date().toLocaleTimeString();
 }

@@ -24,9 +24,9 @@
 [data-sec="value"]     { --sec: #b91c1c; }
 [data-sec="gainer"]    { --sec: #15803d; }
 [data-sec="volume"]    { --sec: #7c3aed; }
-[data-sec="summary"]   { --sec: #0f766e; }
-[data-sec="stock"]     { --sec: #1d4ed8; }
-[data-sec="company"]   { --sec: #a16207; }
+[data-sec="overview"]  { --sec: #1d4ed8; }
+[data-sec="sector"]    { --sec: #a16207; }
+[data-sec="benchmark"] { --sec: #0f766e; }
 [data-sec="gate"]      { --sec: #9c3320; }
 [data-sec="gap"]       { --sec: #a1610b; }
 [data-sec="cookies"]   { --sec: #0f766e; }
@@ -217,3 +217,5 @@ main {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.stat-tile .value.pos { color: var(--pos); }
+.stat-tile .value.neg { color: var(--neg); }

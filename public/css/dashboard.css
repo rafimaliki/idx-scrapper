@@ -27,3 +27,33 @@
   font-variant-numeric: tabular-nums;
 }
 .chart-bar { fill: var(--sec, var(--accent)); stroke: var(--ink); stroke-width: 2; }
+.chart-bar-pos { fill: var(--pos); stroke: var(--ink); stroke-width: 2; }
+.chart-bar-neg { fill: var(--neg); stroke: var(--ink); stroke-width: 2; }
+.chart-zero-line { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 2 2; }
+
+.overview-strip { margin-bottom: 2rem; }
+
+.index-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+.index-table th,
+.index-table td {
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--paper-2);
+  font-variant-numeric: tabular-nums;
+}
+.index-table th {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: 2px solid var(--ink);
+}
+.index-table td.num { text-align: right; }
+.index-table td.pos { color: var(--pos); }
+.index-table td.neg { color: var(--neg); }
