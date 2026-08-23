@@ -47,10 +47,13 @@ async function loadMover(slotId, path, query, field, unit) {
   }
 }
 
-function setChangeTile(id, changeValue, percentValue) {
-  const el = document.getElementById(id);
-  el.className = `value ${changeValue >= 0 ? "pos" : "neg"}`;
-  el.textContent = `${changeValue >= 0 ? "+" : ""}${changeValue.toFixed(2)} (${percentValue >= 0 ? "+" : ""}${percentValue.toFixed(2)}%)`;
+function setHeroChange(changeValue, percentValue) {
+  const el = document.getElementById("ihsg-change");
+  const positive = changeValue >= 0;
+  el.className = `hero-change ${positive ? "pos" : "neg"}`;
+  el.textContent = `${positive ? "▲" : "▼"} ${positive ? "+" : ""}${changeValue.toFixed(2)} (${positive ? "+" : ""}${percentValue.toFixed(2)}%)`;
+  // The overview panel's top rule doubles as a market-direction cue.
+  document.getElementById("overview-panel").style.setProperty("--sec", positive ? "var(--pos)" : "var(--neg)");
 }
 
 function renderBenchmarkTable(byCode) {
@@ -99,7 +102,7 @@ async function loadIndexSummary() {
     const composite = byCode.get("COMPOSITE");
     if (composite) {
       document.getElementById("ihsg-close").textContent = composite.Close.toFixed(2);
-      setChangeTile("ihsg-change", composite.Change, percentChange(composite));
+      setHeroChange(composite.Change, percentChange(composite));
       document.getElementById("ihsg-value").textContent = formatValue(composite.Value);
       document.getElementById("ihsg-volume").textContent = formatValue(composite.Volume);
     }

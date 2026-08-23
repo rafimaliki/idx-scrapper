@@ -20,7 +20,10 @@
   color: var(--ink-soft);
 }
 
-.chart { width: 100%; height: auto; }
+/* max-width caps how far the SVG scales up in a wide row — width:100% alone would
+   stretch bars/text uniformly to fill any container, which reads huge in a full-width
+   panel (the viewBox's font-size is in SVG units, so it scales with everything else). */
+.chart { width: 100%; max-width: 520px; height: auto; display: block; margin: 0 auto; }
 .chart-label { font-family: var(--font-mono); font-size: 12px; fill: var(--ink); }
 .chart-value {
   font-family: var(--font-mono);
@@ -33,7 +36,39 @@
 .chart-bar-neg { fill: var(--neg); stroke: var(--ink); stroke-width: 2; }
 .chart-zero-line { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 2 2; }
 
-.overview-strip { margin-bottom: 2rem; }
+/* Hero border color is set inline per-refresh (--sec swapped to pos/neg) so the
+   panel's top rule reads as a market-direction cue instead of a fixed section color. */
+.overview-hero { margin-bottom: 2rem; }
+
+.hero-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1.5rem 2.5rem;
+  margin-top: 0.25rem;
+}
+
+.hero-number {
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-change {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hero-change.pos { color: var(--pos); }
+.hero-change.neg { color: var(--neg); }
+
+.hero-secondary {
+  display: flex;
+  gap: 2.5rem;
+  margin-left: auto;
+}
 
 .index-table {
   width: 100%;
