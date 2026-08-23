@@ -31,6 +31,7 @@
 [data-sec="gap"]       { --sec: #a1610b; }
 [data-sec="cookies"]   { --sec: #0f766e; }
 [data-sec="tell"]      { --sec: #7c3aed; }
+[data-sec="reports"]   { --sec: #b91c1c; }
 
 * { box-sizing: border-box; }
 
@@ -89,7 +90,7 @@ main {
   align-items: center;
   gap: 0.3rem;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   border: var(--line) solid currentColor;
@@ -151,3 +152,49 @@ main {
 }
 
 .nav a.active { background: var(--ink); color: var(--paper); }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field.grow { flex: 1 1 16rem; }
+
+.field label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.field select,
+.field input {
+  height: var(--control-h);
+  background: var(--paper-2);
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
+  padding: 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink);
+  appearance: none;
+}
+
+.field select { min-width: 16rem; }
+
+.field select:focus,
+.field input:focus {
+  outline: none;
+  box-shadow: 3px 3px 0 var(--accent);
+}

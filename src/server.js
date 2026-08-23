@@ -21,7 +21,14 @@ async function handleApi(u, res) {
     return;
   }
 
-  const target = new URL(path, "https://idx.co.id");
+  let target;
+  try {
+    target = new URL(path, "https://idx.co.id");
+  } catch {
+    res.writeHead(400, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "malformed path" }));
+    return;
+  }
   if (!isAllowed(target.pathname)) {
     res.writeHead(403, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ error: "path not allowlisted" }));
@@ -38,8 +45,15 @@ async function handleApi(u, res) {
   }
 }
 
-createServer(async (req, res) => {
-  const u = new URL(req.url, `http://${HOST}`);
+export async function requestHandler(req, res) {
+  let u;
+  try {
+    u = new URL(req.url, `http://${HOST}`);
+  } catch {
+    res.writeHead(400, { "Content-Type": "text/plain" });
+    res.end("malformed request");
+    return;
+  }
 
   if (u.pathname === "/endpoints") {
     res.writeHead(200, { "Content-Type": "application/json" });
@@ -53,4 +67,8 @@ createServer(async (req, res) => {
   }
 
   await serveStatic(PUBLIC_DIR, u.pathname, res);
-}).listen(PORT, HOST, () => console.log(`http://${HOST}:${PORT}`));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  createServer(requestHandler).listen(PORT, HOST, () => console.log(`http://${HOST}:${PORT}`));
+}

@@ -26,6 +26,9 @@ npm test
 - **Bind to `127.0.0.1`** — this is a local tool. Binding wider turns the allowlist gap
   into a real exposure; if that ever needs to change, it's a deliberate decision, not a
   default.
+- **Report file downloads link directly to idx.co.id, never through `/api`** — TLS
+  fingerprinting only blocks server-to-server requests; a user's real browser navigating
+  to a link was never blocked. Don't add a binary-proxy route for this.
 - **`idx-client.js` creates a new `Impit` session per request, never a shared one** —
   verified live: a long-lived session making repeated requests eventually draws
   Cloudflare's JS "managed challenge" even with an unchanged TLS fingerprint. Don't
@@ -38,14 +41,17 @@ idx-scrapper/
 ├── public/                served as-is, no build step
 │   ├── index.html           Explorer — manual endpoint picker
 │   ├── dashboard.html        Dashboard — auto-refreshing overview
+│   ├── reports.html           Reports — financial/annual report browser
 │   ├── how-it-works.html      the scraping mechanism, written up for a human
 │   ├── nav.js                shared nav, single source of truth for page links
 │   ├── charts.js              hand-rolled SVG bar chart, no charting lib
 │   ├── app.js                Explorer logic, talks only to /api
 │   ├── dashboard.js           Dashboard logic, talks only to /api
-│   ├── style.css              shared tokens + components (panel, badge, btn, nav)
+│   ├── reports.js              Reports logic — search via /api, downloads link direct
+│   ├── style.css              shared tokens + components (panel, badge, btn, nav, fields)
 │   ├── explorer.css            Explorer-only styles
 │   ├── dashboard.css           Dashboard-only styles
+│   ├── reports.css             Reports-only styles (table, pager)
 │   └── how-it-works.css        How It Works-only styles (prose, diagram)
 ├── src/
 │   ├── server.js            entry shell — http server + routing only, no logic
@@ -86,7 +92,7 @@ conventions here win over their defaults.
 
 | File | Read it when… |
 |---|---|
-| `docs/idx-api.md` | touching `src/idx-client.js`, adding an endpoint to `src/allowlist.js`, or debugging a 403/503 |
+| `docs/idx-api.md` | touching `src/idx-client.js`, adding an endpoint to `src/allowlist.js`, debugging a 403/503, or adding a report/file-listing feature |
 
 ## Definition of done
 

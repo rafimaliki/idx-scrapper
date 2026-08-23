@@ -2,6 +2,7 @@
 const LINKS = [
   { href: "/", label: "Explorer" },
   { href: "/dashboard.html", label: "Dashboard" },
+  { href: "/reports.html", label: "Reports" },
   { href: "/how-it-works.html", label: "How It Works" },
 ];
 
