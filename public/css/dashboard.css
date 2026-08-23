@@ -49,6 +49,7 @@
 .chart-area-neg { fill: var(--neg); opacity: 0.12; stroke: none; }
 .chart-dot-pos { fill: var(--pos); stroke: var(--surface); stroke-width: 1; }
 .chart-dot-neg { fill: var(--neg); stroke: var(--surface); stroke-width: 1; }
+.chart-dot-hit { fill: transparent; cursor: pointer; }
 
 /* Hero border color is set inline per-refresh (--sec swapped to pos/neg) so the
    panel's top rule reads as a market-direction cue instead of a fixed section color.
