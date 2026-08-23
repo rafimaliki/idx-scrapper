@@ -20,6 +20,40 @@
     <span class="badge muted" id="last-updated">—</span>
   </div>
 
+  <section data-sec="overview" class="panel overview-strip">
+    <div class="panel-head"><h2>MARKET OVERVIEW — IHSG</h2></div>
+    <div class="dash-grid">
+      <div class="stat-tile">
+        <div class="value" id="ihsg-close">—</div>
+        <div class="label">Composite close</div>
+      </div>
+      <div class="stat-tile">
+        <div class="value" id="ihsg-change">—</div>
+        <div class="label">Change (%)</div>
+      </div>
+      <div class="stat-tile">
+        <div class="value" id="ihsg-value">—</div>
+        <div class="label">Value traded (Rp)</div>
+      </div>
+      <div class="stat-tile">
+        <div class="value" id="ihsg-volume">—</div>
+        <div class="label">Volume (shares)</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="dash-grid">
+    <section data-sec="sector" class="panel">
+      <div class="panel-head"><h2>SECTOR PERFORMANCE</h2></div>
+      <div class="chart-slot" id="chart-sector">loading…</div>
+    </section>
+
+    <section data-sec="benchmark" class="panel">
+      <div class="panel-head"><h2>BENCHMARK INDICES</h2></div>
+      <div id="benchmark-table">loading…</div>
+    </section>
+  </div>
+
   <div class="dash-grid">
     <section data-sec="value" class="panel">
       <div class="panel-head"><h2>TOP VALUE</h2></div>
@@ -34,27 +68,6 @@
     <section data-sec="volume" class="panel">
       <div class="panel-head"><h2>TOP VOLUME</h2></div>
       <div class="chart-slot" id="chart-volume">loading…</div>
-    </section>
-
-    <section data-sec="summary" class="panel">
-      <div class="stat-tile">
-        <div class="label">Trading Summary — records</div>
-        <div class="value" id="stat-summary">—</div>
-      </div>
-    </section>
-
-    <section data-sec="stock" class="panel">
-      <div class="stat-tile">
-        <div class="label">Securities Stock — records</div>
-        <div class="value" id="stat-stock">—</div>
-      </div>
-    </section>
-
-    <section data-sec="company" class="panel">
-      <div class="stat-tile">
-        <div class="label">Company Profiles — records</div>
-        <div class="value" id="stat-company">—</div>
-      </div>
     </section>
   </div>
 </main>

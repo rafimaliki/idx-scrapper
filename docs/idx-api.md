@@ -81,6 +81,27 @@ Everything else returns a DataTables envelope:
 `GetSecuritiesStock` **ignores `length`** — `?start=0&length=5` returns all 962 rows
 (132 KB). Paginate client-side or expect the full payload.
 
+### `GetIndexSummary` is the highest-value endpoint here, and it's easy to undersell
+
+`?length=50&start=0` returns **all 45 IDX indices in one call** — IHSG (`IndexCode:
+"COMPOSITE"`), every benchmark (`LQ45`, `IDX30`, `IDX80`, `KOMPAS100`, `JII`, `ISSI`,
+...), and, critically, **all 11 IDX-IC sector indices**: `IDXENERGY`, `IDXBASIC`,
+`IDXINDUST`, `IDXNONCYC`, `IDXCYCLIC`, `IDXHEALTH`, `IDXFINANCE`, `IDXPROPERT`,
+`IDXTECHNO`, `IDXINFRA`, `IDXTRANS`. Don't prefix-match `"IDX"` to find the sectors —
+plenty of non-sector indices share that prefix (`IDX30`, `IDXHIDIV20`, `IDXBUMN20`,
+`IDXSMC-LIQ`, ...). The 11 codes above are the complete, fixed list; `public/js/dashboard.js`
+hardcodes them with display labels.
+
+Each row is `{No, IndexSummaryID, Date, IndexCode, Previous, Highest, Lowest, Close,
+NumberOfStock, Change, Volume, Value, Frequency, MarketCapital}` — no `Percent` field,
+compute it as `Change / Previous * 100`. `NumberOfStock` is the index's constituent
+count, not "stocks traded today" — don't label it that way in UI.
+
+This single, already-allowlisted endpoint is what actually makes the Dashboard useful
+for market analysis (market overview + sector performance + benchmarks) — before
+reaching for a new endpoint, check whether the data is already sitting unused in a
+response you're already fetching.
+
 ## Financial & annual reports
 
 `GetFinancialReport` was found by fetching the Nuxt page
