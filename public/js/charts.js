@@ -141,6 +141,11 @@ export function lineChart(items) {
     const title = document.createElementNS(SVG_NS, "title");
     title.textContent = `${item.fullLabel ?? item.label}: ${item.value.toFixed(2)}`;
     g.appendChild(title);
+    // The visible dot (r=3) is too small a target to reliably hover — a transparent
+    // circle underneath it gives the tooltip a much bigger, real hit area. fill:none
+    // would opt the circle out of pointer events entirely; fill:transparent keeps it
+    // hoverable while staying invisible.
+    g.appendChild(el("circle", { cx: x, cy: y, r: 10, class: "chart-dot-hit" }));
     g.appendChild(el("circle", { cx: x, cy: y, r: 3, class: `chart-dot-${positive ? "pos" : "neg"}` }));
     svg.appendChild(g);
 
