@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDX Scrapper</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header class="page-head">
+    <h1>IDX SCRAPPER</h1>
+    <p class="sub">Indonesia Stock Exchange — live JSON via local proxy</p>
+  </header>
+
+  <section data-sec="endpoints" class="panel">
+    <div class="panel-head">
+      <h2>ENDPOINT</h2>
+      <span class="badge muted" id="count">0 LOADED</span>
+    </div>
+
+    <div class="controls">
+      <div class="field">
+        <label for="endpoint">Path</label>
+        <select id="endpoint"></select>
+      </div>
+      <div class="field grow">
+        <label for="query">Query</label>
+        <input id="query" type="text" value="" autocomplete="off" spellcheck="false">
+      </div>
+      <button id="fetch" class="btn primary">Fetch</button>
+    </div>
+
+    <div class="status-row">
+      <span class="badge" id="status">—</span>
+      <span class="badge muted" id="timing">—</span>
+    </div>
+
+    <pre id="result">Pick an endpoint and hit Fetch.</pre>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
