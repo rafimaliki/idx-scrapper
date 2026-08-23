@@ -32,42 +32,54 @@ export function barChart(items, unit = "") {
   return svg;
 }
 
-// Diverging bar chart, centered on zero — for signed data like % change, where
-// magnitude-from-left bars (barChart above) don't make sense for negative values.
+// Vertical diverging column chart, centered on a zero baseline — for signed data like
+// % change. A horizontal diverging layout put labels and bars on the same line, which
+// overflowed for anything longer than a couple characters; a vertical layout gives each
+// category its own column, with the label underneath instead of beside the bar. `label`
+// should be short (it sits in a narrow column); pass `fullLabel` for the hover tooltip
+// and aria text.
 export function divergingBarChart(items, unit = "") {
-  const rowH = 30;
-  const gap = 6;
-  const width = 400;
-  const labelW = 118;
-  const valueColW = 56;
-  const barAreaW = width - labelW - valueColW;
-  const zeroX = labelW + barAreaW / 2;
-  const halfW = barAreaW / 2;
+  const width = 440;
+  const height = 220;
+  const topPad = 22;
+  const bottomPad = 40;
+  const plotH = height - topPad - bottomPad;
+  const baselineY = topPad + plotH / 2;
+  const halfH = plotH / 2;
+  const barHalfH = halfH - 16; // leaves room for the value label before it hits the baseline row
+  const colW = width / items.length;
+  const barW = Math.min(colW * 0.6, 28);
   const maxAbs = Math.max(...items.map((i) => Math.abs(i.value)), 0.01);
-  const height = items.length * (rowH + gap) - gap;
 
   const svg = el("svg", {
     viewBox: `0 0 ${width} ${height}`,
     class: "chart",
     role: "img",
-    "aria-label": items.map((i) => `${i.label}: ${i.value >= 0 ? "+" : ""}${i.value.toFixed(2)}${unit}`).join(", "),
+    "aria-label": items
+      .map((i) => `${i.fullLabel ?? i.label}: ${i.value >= 0 ? "+" : ""}${i.value.toFixed(2)}${unit}`)
+      .join(", "),
   });
 
-  svg.append(el("line", { x1: zeroX, y1: 0, x2: zeroX, y2: height, class: "chart-zero-line" }));
+  svg.append(el("line", { x1: 0, y1: baselineY, x2: width, y2: baselineY, class: "chart-zero-line" }));
 
   items.forEach((item, i) => {
-    const y = i * (rowH + gap);
-    const barLen = Math.max((Math.abs(item.value) / maxAbs) * halfW, 1);
+    const cx = i * colW + colW / 2;
+    const barLen = Math.max((Math.abs(item.value) / maxAbs) * barHalfH, 1);
     const positive = item.value >= 0;
-    const barX = positive ? zeroX : zeroX - barLen;
-    const valueX = positive ? zeroX + barLen + 6 : zeroX - barLen - 6;
+    const barY = positive ? baselineY - barLen : baselineY;
+    const valueY = positive ? barY - 4 : baselineY + barLen + 12;
     const valueText = `${positive ? "+" : ""}${item.value.toFixed(2)}${unit}`;
 
-    svg.append(
-      el("text", { x: 0, y: y + rowH / 2 + 4, class: "chart-label" }, item.label),
-      el("rect", { x: barX, y: y + 4, width: barLen, height: rowH - 8, class: `chart-bar-${positive ? "pos" : "neg"}` }),
-      el("text", { x: valueX, y: y + rowH / 2 + 4, class: "chart-value", "text-anchor": positive ? "start" : "end" }, valueText)
+    const g = el("g", {});
+    const title = document.createElementNS(SVG_NS, "title");
+    title.textContent = `${item.fullLabel ?? item.label}: ${valueText}`;
+    g.appendChild(title);
+    g.append(
+      el("rect", { x: cx - barW / 2, y: barY, width: barW, height: barLen, class: `chart-bar-${positive ? "pos" : "neg"}` }),
+      el("text", { x: cx, y: valueY, class: "chart-value", "text-anchor": "middle" }, valueText),
+      el("text", { x: cx, y: baselineY + halfH + 18, class: "chart-label", "text-anchor": "middle" }, item.label)
     );
+    svg.appendChild(g);
   });
 
   return svg;
