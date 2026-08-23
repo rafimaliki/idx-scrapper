@@ -1,0 +1,65 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field.grow { flex: 1 1 16rem; }
+
+.field label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.field select,
+.field input {
+  height: var(--control-h);
+  background: var(--paper-2);
+  border: var(--line) solid var(--ink);
+  border-radius: 0;
+  padding: 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--ink);
+  appearance: none;
+}
+
+.field select { min-width: 16rem; }
+
+.field select:focus,
+.field input:focus {
+  outline: none;
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
+.status-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+#result {
+  margin: 0;
+  background: var(--paper-2);
+  border: var(--line) solid var(--ink);
+  padding: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 32rem;
+  overflow: auto;
+}

@@ -3,11 +3,11 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export function barChart(items, unit = "") {
-  const rowH = 28;
+  const rowH = 30;
   const gap = 6;
-  const width = 320;
+  const width = 340;
   const labelW = 68;
-  const barMaxW = width - labelW - 60;
+  const barMaxW = width - labelW - 70;
   const max = Math.max(...items.map((i) => i.value), 1);
   const height = items.length * (rowH + gap) - gap;
 
