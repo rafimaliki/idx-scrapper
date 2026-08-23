@@ -7,6 +7,9 @@ import { dirname, join } from "node:path";
 import { fetchIdx, RateLimitedError } from "./idx-client.js";
 import { isAllowed, ENDPOINTS } from "./allowlist.js";
 import { serveStatic } from "./static-server.js";
+import { fetchIndexHistory } from "./history-fetcher.js";
+
+const MAX_HISTORY_DAYS = 60; // hard cap — a long range is opt-in server-side, never the default
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(__dirname, "..", "public");
@@ -68,6 +71,15 @@ export async function requestHandler(req, res) {
 
   if (u.pathname === "/api") {
     await handleApi(u, res);
+    return;
+  }
+
+  if (u.pathname === "/history") {
+    const indexCode = u.searchParams.get("index") ?? "COMPOSITE";
+    const days = Math.min(Math.max(Number(u.searchParams.get("days")) || 21, 1), MAX_HISTORY_DAYS);
+    const series = await fetchIndexHistory(indexCode, days);
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ indexCode, days, series }));
     return;
   }
 
