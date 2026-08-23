@@ -32,6 +32,7 @@
 [data-sec="cookies"]   { --sec: #0f766e; }
 [data-sec="tell"]      { --sec: #7c3aed; }
 [data-sec="reports"]   { --sec: #b91c1c; }
+[data-sec="ratelimit"] { --sec: #15803d; }
 
 * { box-sizing: border-box; }
 
@@ -197,4 +198,22 @@ main {
 .field input:focus {
   outline: none;
   box-shadow: 3px 3px 0 var(--accent);
+}
+
+.stat-tile { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.stat-tile .label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.stat-tile .value {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
