@@ -6,18 +6,20 @@ const REFRESH_MS = 60_000;
 
 // IDX-IC sector classification — the 11 sector indices inside GetIndexSummary's
 // response, picked out by code since plenty of non-sector indices also start "IDX".
+// Labels kept short on purpose — the chart's label column is fixed-width and SVG text
+// doesn't wrap; a long label overflows into the bar area (see charts.js labelW).
 const SECTORS = [
   ["IDXENERGY", "Energy"],
-  ["IDXBASIC", "Basic Materials"],
+  ["IDXBASIC", "Basic Mat."],
   ["IDXINDUST", "Industrials"],
-  ["IDXNONCYC", "Consumer Non-Cyclicals"],
-  ["IDXCYCLIC", "Consumer Cyclicals"],
+  ["IDXNONCYC", "Non-Cyclicals"],
+  ["IDXCYCLIC", "Cyclicals"],
   ["IDXHEALTH", "Healthcare"],
   ["IDXFINANCE", "Financials"],
-  ["IDXPROPERT", "Properties & Real Estate"],
+  ["IDXPROPERT", "Property"],
   ["IDXTECHNO", "Technology"],
-  ["IDXINFRA", "Infrastructure"],
-  ["IDXTRANS", "Transportation & Logistics"],
+  ["IDXINFRA", "Infra"],
+  ["IDXTRANS", "Transport"],
 ];
 
 const BENCHMARKS = ["COMPOSITE", "LQ45", "IDX30", "IDX80", "KOMPAS100", "JII", "ISSI"];
