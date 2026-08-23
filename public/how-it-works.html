@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDX Scrapper — How It Works</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/how-it-works.css">
+</head>
+<body>
+<main>
+  <header class="page-head">
+    <h1>IDX SCRAPPER</h1>
+    <p class="sub">How this proxy gets past Cloudflare — and what it doesn't defeat</p>
+  </header>
+  <script src="/nav.js"></script>
+
+  <section data-sec="gate" class="panel prose">
+    <div class="panel-head"><h2>THE GATE</h2></div>
+    <p>
+      idx.co.id sits behind Cloudflare's bot management. Before a single byte of the
+      HTTP request is inspected — headers, cookies, User-Agent — Cloudflare's edge
+      fingerprints the shape of the <strong>TLS/HTTP2 handshake itself</strong>: cipher
+      suite order, extensions, ALPN negotiation, and other low-level details that differ
+      between a real browser build and a scripting library's default TLS stack. This is
+      JA3/JA4 fingerprinting. A client whose handshake doesn't match a known browser
+      template gets <code>403 Forbidden</code> with an empty body, unconditionally — the
+      request never reaches idx.co.id's own servers.
+    </p>
+  </section>
+
+  <section class="panel diagram-panel">
+    <div class="panel-head"><h2>THE TWO PATHS</h2></div>
+    <svg class="diagram" viewBox="0 0 960 240" role="img"
+      aria-label="Diagram: a native client fails Cloudflare's TLS fingerprint check and gets 403. This proxy, using a TLS-impersonating client, passes the fingerprint check and a velocity/behavior score, then reaches IDX and returns 200 JSON.">
+      <defs>
+        <marker id="arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0,0L10,5L0,10z" class="diagram-arrowhead"/>
+        </marker>
+      </defs>
+
+      <text x="10" y="18" class="diagram-lane-label blocked">BLOCKED — NATIVE CLIENT</text>
+      <rect x="10" y="28" width="200" height="56" class="diagram-box blocked"/>
+      <text x="110" y="52" class="diagram-title">CURL / FETCH</text>
+      <text x="110" y="68" class="diagram-sub">no TLS impersonation</text>
+      <line x1="210" y1="56" x2="246" y2="56" class="diagram-arrow" marker-end="url(#arrowhead)"/>
+      <rect x="250" y="28" width="230" height="56" class="diagram-box"/>
+      <text x="365" y="52" class="diagram-title">CLOUDFLARE EDGE</text>
+      <text x="365" y="68" class="diagram-sub">TLS/JA3 fingerprint check</text>
+      <line x1="480" y1="56" x2="516" y2="56" class="diagram-arrow" marker-end="url(#arrowhead)"/>
+      <rect x="520" y="28" width="180" height="56" class="diagram-box blocked"/>
+      <text x="610" y="52" class="diagram-title">403 FORBIDDEN</text>
+      <text x="610" y="68" class="diagram-sub">empty body</text>
+
+      <text x="10" y="148" class="diagram-lane-label ok">SUCCESS — THIS PROXY</text>
+      <rect x="10" y="158" width="200" height="56" class="diagram-box ok"/>
+      <text x="110" y="182" class="diagram-title">IMPIT</text>
+      <text x="110" y="198" class="diagram-sub">Chrome JA3/JA4 template</text>
+      <line x1="210" y1="186" x2="246" y2="186" class="diagram-arrow" marker-end="url(#arrowhead)"/>
+      <rect x="250" y="158" width="230" height="56" class="diagram-box ok"/>
+      <text x="365" y="182" class="diagram-title">CLOUDFLARE EDGE</text>
+      <text x="365" y="198" class="diagram-sub">fingerprint check: pass</text>
+      <line x1="480" y1="186" x2="516" y2="186" class="diagram-arrow" marker-end="url(#arrowhead)"/>
+      <rect x="520" y="158" width="210" height="56" class="diagram-box ok"/>
+      <text x="625" y="182" class="diagram-title">CLOUDFLARE EDGE</text>
+      <text x="625" y="198" class="diagram-sub">velocity/behavior score</text>
+      <line x1="730" y1="186" x2="766" y2="186" class="diagram-arrow" marker-end="url(#arrowhead)"/>
+      <rect x="770" y="158" width="190" height="56" class="diagram-box ok"/>
+      <text x="865" y="182" class="diagram-title">200 JSON</text>
+      <text x="865" y="198" class="diagram-sub">from idx.co.id</text>
+    </svg>
+  </section>
+
+  <section data-sec="gap" class="panel prose">
+    <div class="panel-head"><h2>WHAT'S CHECKED, WHAT ISN'T</h2></div>
+    <ul>
+      <li><span class="tag checked">checked</span> the TLS handshake's byte-level shape, against a library of known browser fingerprints.</li>
+      <li><span class="tag missing">missing</span> any application-level credential on the <code>/primary/*</code> JSON endpoints — no API key, no CSRF token, no authenticated session.</li>
+      <li><span class="tag missing">missing</span> proof that a real JavaScript engine executed anything. The fingerprint check happens at the TLS layer, before any JS would run — a client that reproduces the same handshake as a real browser passes the same gate a real browser would, without being one.</li>
+      <li><span class="tag missing">missing</span> any warm-up requirement. A cold session — first request a brand-new process ever makes — succeeds immediately. See <code>docs/idx-api.md</code>.</li>
+    </ul>
+    <p>
+      TLS fingerprinting authenticates <em>how a request was sent</em>, not <em>what sent
+      it</em>. The handshake is deterministic: reproduce the same cipher order,
+      extensions, and ALPN list a real Chrome build sends, and the edge cannot tell the
+      copy from the original — it never asked for anything beyond that shape.
+      <code>impit</code> (Rust/reqwest, Chrome TLS template) produces that exact
+      handshake without running a browser or any JavaScript.
+    </p>
+  </section>
+
+  <section data-sec="cookies" class="panel">
+    <div class="panel-head"><h2>COOKIES &amp; CLEARANCE</h2></div>
+    <div class="status-block ok">
+      None required. A cold session gets <code>200</code> on its first-ever request —
+      no cookie exchange, no warm-up. <code>__cf_bm</code>, <code>_cfuvid</code>, and
+      IDX's own session cookies were tested and do nothing when replayed outside their
+      originating client's fingerprint; this proxy sends none of them and doesn't need
+      to.
+    </div>
+    <div class="status-block warn">
+      If Cloudflare's JS challenge fully engages and a real browser solves it,
+      Cloudflare issues a <code>cf_clearance</code> cookie — commonly a ~30 minute
+      default TTL. That figure is Cloudflare's general public behavior, <strong>not
+      measured against idx.co.id</strong> — this proxy has no JS engine and cannot solve
+      that challenge. It doesn't need to; see below.
+    </div>
+  </section>
+
+  <section data-sec="tell" class="panel prose">
+    <div class="panel-head"><h2>THE BEHAVIORAL TELL</h2></div>
+    <p>
+      TLS fingerprinting isn't the only signal in play. Live-observed 2026-08-23: a
+      single long-lived TLS-impersonation session making roughly a dozen requests over
+      twenty minutes started drawing Cloudflare's JS "managed challenge" interstitial on
+      every request — same handshake, same profile, no code change. A brand-new process
+      hitting the identical endpoint immediately after got a clean <code>200</code>.
+      Restarting the proxy (a fresh session) cleared it instantly; 6 consecutive
+      requests afterward all came back <code>200</code>.
+    </p>
+    <p>
+      Conclusion: Cloudflare also scores request velocity/session behavior,
+      independent of whether the TLS fingerprint is valid. This proxy's fix isn't to
+      defeat that scoring — it can't solve a live JS challenge — it's to stay under
+      whatever threshold triggers it, by never reusing one session long enough to look
+      automated. <code>src/idx-client.js</code> opens a fresh TLS-impersonation session
+      per request rather than one shared for the server's lifetime.
+    </p>
+  </section>
+</main>
+</body>
+</html>

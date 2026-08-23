@@ -2,6 +2,7 @@
 const LINKS = [
   { href: "/", label: "Explorer" },
   { href: "/dashboard.html", label: "Dashboard" },
+  { href: "/how-it-works.html", label: "How It Works" },
 ];
 
 const nav = document.createElement("nav");

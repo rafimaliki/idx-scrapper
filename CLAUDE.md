@@ -38,11 +38,15 @@ idx-scrapper/
 ├── public/                served as-is, no build step
 │   ├── index.html           Explorer — manual endpoint picker
 │   ├── dashboard.html        Dashboard — auto-refreshing overview
+│   ├── how-it-works.html      the scraping mechanism, written up for a human
 │   ├── nav.js                shared nav, single source of truth for page links
 │   ├── charts.js              hand-rolled SVG bar chart, no charting lib
 │   ├── app.js                Explorer logic, talks only to /api
 │   ├── dashboard.js           Dashboard logic, talks only to /api
-│   └── style.css             editorial-brutalist tokens
+│   ├── style.css              shared tokens + components (panel, badge, btn, nav)
+│   ├── explorer.css            Explorer-only styles
+│   ├── dashboard.css           Dashboard-only styles
+│   └── how-it-works.css        How It Works-only styles (prose, diagram)
 ├── src/
 │   ├── server.js            entry shell — http server + routing only, no logic
 │   ├── idx-client.js         impit wrapper — the only file that talks to idx.co.id
@@ -64,7 +68,9 @@ idx-scrapper/
   `// ponytail: <ceiling>, <upgrade path>`.
 - **caveman (ultra)** — chat prose only. Code, comments, commits, and docs stay normal
   clear English.
-- **editorial-brutalist** — load it before writing or editing `public/style.css`.
+- **editorial-brutalist** — load it before writing or editing any `public/*.css` file.
+  `style.css` holds shared tokens/components; page-specific rules go in that page's own
+  `<page>.css`, not into `style.css` — that split is what keeps it under the ceiling.
 - One responsibility per file. **300 lines soft / 500 hard** — past it, split along a
   seam (a group of functions that share state or a subject), not at a line count.
 - SOLID, read honestly: one reason to change per file; add a new endpoint by adding a
