@@ -33,7 +33,39 @@
 .chart-bar-neg { fill: var(--neg); stroke: var(--ink); stroke-width: 2; }
 .chart-zero-line { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 2 2; }
 
-.overview-strip { margin-bottom: 2rem; }
+/* Hero border color is set inline per-refresh (--sec swapped to pos/neg) so the
+   panel's top rule reads as a market-direction cue instead of a fixed section color. */
+.overview-hero { margin-bottom: 2rem; }
+
+.hero-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 1.5rem 2.5rem;
+  margin-top: 0.25rem;
+}
+
+.hero-number {
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-change {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hero-change.pos { color: var(--pos); }
+.hero-change.neg { color: var(--neg); }
+
+.hero-secondary {
+  display: flex;
+  gap: 2.5rem;
+  margin-left: auto;
+}
 
 .index-table {
   width: 100%;
