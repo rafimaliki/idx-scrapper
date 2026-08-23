@@ -55,9 +55,11 @@ block. A real block is `403` with an empty body. Don't conflate them when debugg
 
 Rate limiting: 10 rapid sequential requests (fresh process) all returned 200, no
 per-request throttling observed at that volume — not stress-tested beyond that, be
-reasonable. The only throttling behavior actually found is session-scoped, not
-request-count-scoped: see "Verified: session reuse triggers the JS challenge on its
-own" below. This proxy adds no rate limiting or backoff of its own.
+reasonable. Two throttling signals have actually been found, both session/velocity
+scored rather than a hard per-request count: see "Verified: session reuse triggers the
+JS challenge on its own" below, and "Verified: cumulative volume triggers it too, as
+429" further down. `src/rate-limiter.js` now sits in front of every call to idx.co.id —
+see that section for what it does.
 
 ### Response shapes — there are two
 
@@ -109,10 +111,11 @@ list used to populate the site's own autocomplete — same access rules as every
 
 ## If it starts 403ing again
 
-1. Confirm it's a real block: `403` + empty body, not `503` + HTML.
+1. Confirm it's a real block: `403` (or `429`) + empty/HTML body, not `503` + HTML.
 2. If the body is an interstitial HTML page (`<title>Just a moment...</title>`,
    `cType: 'managed'`), that's Cloudflare's JS managed challenge, not a plain block —
-   see the session-reuse note below before touching the impersonation profile.
+   it's shown up as both `403` and `429`. See the session-reuse and cumulative-volume
+   notes below before touching the impersonation profile.
 3. Bump the impersonation target in `src/idx-client.js` (a newer `browser` value) —
    Cloudflare's fingerprint set moves, so an old profile eventually stops matching.
 4. If the JS challenge persists with a fresh session and a current profile, TLS
@@ -133,6 +136,32 @@ fingerprint. `src/idx-client.js` now creates a fresh `Impit` instance per reques
 instead of one shared across the server's lifetime — confirmed 6/6 consecutive requests
 `200` afterward. If this proxy ever needs connection reuse for performance, recycle the
 session every N requests or M minutes rather than going back to one session forever.
+
+### Verified: cumulative volume triggers it too, as 429
+
+Live-observed 2026-08-23, later the same day: after several hours of development
+traffic (many dozens of requests, fresh session per request the whole time — the fix
+above was already in place), `/api` started returning `429` with the same "Just a
+moment..." interstitial body as the 403 case. No `Retry-After` header was present —
+Cloudflare gives no programmatic timer for when it clears. It cleared on its own after a
+wait (exact duration not pinned down; don't stress-test this deliberately).
+
+This is a **second, separate signal** from the session-reuse one: it wasn't one session
+reused too long, since sessions were already fresh-per-request. It reads as an
+IP-scoped, cumulative-volume score. Two conclusions:
+
+- Both signals are session/velocity scored, not a fixed "N requests per minute" limit —
+  so pacing alone doesn't fully protect against this one; backing off after it happens
+  is what actually matters.
+- `src/rate-limiter.js` now does two things in front of every `idx-client.js` call:
+  paces requests to a minimum 1s apart, and — since a real `/primary/*` response is
+  always JSON while every block/challenge page seen so far (403 *or* 429) has been HTML —
+  treats **any non-JSON response as a block**, regardless of status code, and stops
+  sending real requests to idx.co.id for a conservative 5-minute cooldown. Requests made
+  during that cooldown fail fast locally with `429` + `retryAfterSeconds`, without
+  touching idx.co.id again. That 5-minute figure is a guess, not a measured Cloudflare
+  duration — tighten or loosen it in `src/rate-limiter.js` if real usage shows it's
+  off.
 
 ## Open relay risk
 

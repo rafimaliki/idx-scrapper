@@ -1,11 +1,15 @@
 import { barChart } from "./charts.js";
 
-// ponytail: fixed poll interval, add backoff/visibility-aware pausing if IDX ever complains
+// Backoff on a real block/challenge is server-side (src/rate-limiter.js). This just
+// skips polling while the tab isn't visible, to keep baseline request volume down.
 const REFRESH_MS = 60_000;
 
 async function fetchJson(path, query) {
   const res = await fetch(`/api?path=${encodeURIComponent(`${path}?${query}`)}`);
-  if (!res.ok) throw new Error(`status ${res.status}`);
+  if (!res.ok) {
+    const info = await res.json().catch(() => ({}));
+    throw new Error(info.retryAfterSeconds ? `rate limited, retry in ${info.retryAfterSeconds}s` : `status ${res.status}`);
+  }
   return res.json();
 }
 
@@ -25,8 +29,10 @@ async function loadStat(id, path, query) {
   try {
     const data = await fetchJson(path, query);
     el.textContent = data.recordsTotal ?? "—";
+    el.title = "";
   } catch (e) {
-    el.textContent = "ERR";
+    el.textContent = e.message.startsWith("rate limited") ? "LIMITED" : "ERR";
+    el.title = e.message;
   }
 }
 
@@ -45,4 +51,6 @@ async function refreshAll() {
 
 document.getElementById("refresh").addEventListener("click", refreshAll);
 refreshAll();
-setInterval(refreshAll, REFRESH_MS);
+setInterval(() => {
+  if (!document.hidden) refreshAll();
+}, REFRESH_MS);

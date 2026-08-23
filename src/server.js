@@ -4,7 +4,7 @@
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { fetchIdx } from "./idx-client.js";
+import { fetchIdx, RateLimitedError } from "./idx-client.js";
 import { isAllowed, ENDPOINTS } from "./allowlist.js";
 import { serveStatic } from "./static-server.js";
 
@@ -40,6 +40,11 @@ async function handleApi(u, res) {
     res.writeHead(status, { "Content-Type": "application/json" });
     res.end(body);
   } catch (e) {
+    if (e instanceof RateLimitedError) {
+      res.writeHead(429, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: "rate limited", retryAfterSeconds: Math.ceil(e.retryAfterMs / 1000) }));
+      return;
+    }
     res.writeHead(502, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ error: e.message }));
   }

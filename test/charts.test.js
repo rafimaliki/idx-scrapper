@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatValue } from "../public/charts.js";
+import { formatValue } from "../public/js/charts.js";
 
 test("abbreviates large magnitudes", () => {
   assert.equal(formatValue(1227466284000), "1227.5B");

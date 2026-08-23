@@ -53,7 +53,10 @@ async function search() {
   try {
     const path = `/primary/ListedCompany/GetFinancialReport?${query}`;
     const res = await fetch(`/api?path=${encodeURIComponent(path)}`);
-    if (!res.ok) throw new Error(`status ${res.status}`);
+    if (!res.ok) {
+      const info = await res.json().catch(() => ({}));
+      throw new Error(info.retryAfterSeconds ? `rate limited, retry in ${info.retryAfterSeconds}s` : `status ${res.status}`);
+    }
     const data = await res.json();
     totalPages = Math.max(1, Math.ceil((data.ResultCount ?? 0) / state.pageSize));
     els.count.textContent = `${data.ResultCount ?? 0} RESULTS`;
